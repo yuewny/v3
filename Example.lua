@@ -50,7 +50,7 @@ end
 local Window = MX:CreateWindow({
 	Title = "MX HUB",
 	Footer = "MX Hub",
-	NotifyPosition = "TopLeft",
+	NotifyPosition = "TopCenter",
 	Size = Vector2.new(720, 460),
 	TabWidth = 170,
 	MobileButton = "Auto",
@@ -87,10 +87,10 @@ local HuntStats = Hunt:AddStatGrid({ Columns = 2, Items = {
 	{ Title = "Target", Image = { Avatar = true }, Value = LocalPlayer.DisplayName },
 	{ Title = "Stage", Icon = "map", Value = "No contract" },
 	{ Title = "Bounties", Icon = "list", Value = 9 },
-	{ Title = "Character", Image = LocalPlayer.Character, Value = "3D" },
+	{ Title = "Reward", Icon = "trophy", Value = "$2.5M" },
 } })
-Hunt:AddToggle({ Title = "Auto Bounty Hunt", Style = "Switch", Flag = "bounty_auto", Callback = function(v) HuntStats:Set("Stage", v and "Hunting" or "No contract") end })
-Hunt:AddToggle({ Title = "Smash Crates", Style = "Switch", Flag = "bounty_crates" })
+Hunt:AddToggle({ Title = "Auto Bounty Hunt", Flag = "bounty_auto", Callback = function(v) HuntStats:Set("Stage", v and "Hunting" or "No contract") end })
+Hunt:AddToggle({ Title = "Smash Crates", Flag = "bounty_crates" })
 Hunt:AddSlider({ Title = "Walk Speed", Flag = "bounty_speed", Min = 16, Max = 120, Default = 76 })
 
 local Workbench = Bounty:AddGroupbox({ Title = "Bounty Workbench", Icon = "hammer", Side = "Right" })
@@ -101,8 +101,8 @@ Workbench:AddDropdown({ Title = "Buy", Flag = "bounty_buy", Values = {
 local Weapons = Workbench:AddDropdown({ Title = "Switch Weapons", Flag = "bounty_weapons", Multi = true, Values = toolOptions() })
 Workbench:AddButton({ Title = "Refresh Weapons", Callback = function() Weapons:Refresh(toolOptions()) end })
 
-Tundra:AddGroupbox({ Title = "Frozen Frontier", Icon = "mountain", Side = "Left" }):AddToggle({ Title = "Auto Farm Tundra", Style = "Switch", Flag = "tundra_auto" })
-Tundra:AddGroupbox({ Title = "Frost Dragon", Icon = "flame", Side = "Right" }):AddToggle({ Title = "Auto Gate", Style = "Switch", Flag = "tundra_gate" })
+Tundra:AddGroupbox({ Title = "Frozen Frontier", Icon = "mountain", Side = "Left" }):AddToggle({ Title = "Auto Farm Tundra", Flag = "tundra_auto" })
+Tundra:AddGroupbox({ Title = "Frost Dragon", Icon = "flame", Side = "Right" }):AddToggle({ Title = "Auto Gate", Flag = "tundra_gate" })
 Alien:AddGroupbox({ Title = "Alien Event", Icon = "star", Side = "Left" }):AddButton({ Title = "Join Event", Callback = function() demo("Alien", "Join") end })
 
 local StealPanel = MX:CreatePanel({
@@ -122,7 +122,7 @@ local StealPanel = MX:CreatePanel({
 	end,
 	Items = {
 		{ Name = "Glacier Walrus", Rarity = "Cosmic", Value = "$62M/s", Order = 62e6, Extra = "x1.02", Image = { Avatar = true } },
-		{ Name = "Demon Hound", Rarity = "Legendary", Value = "$21.6M/s", Order = 21.6e6, Extra = "x0.92", Image = LocalPlayer.Character },
+		{ Name = "Demon Hound", Rarity = "Legendary", Value = "$21.6M/s", Order = 21.6e6, Extra = "x0.92", Image = { Avatar = true, Type = "Head" } },
 		{ Name = "Albatross", Rarity = "Epic", Value = "$7.73K/s", Order = 7730, Extra = "x0.87", Image = { Game = true } },
 	},
 })
@@ -132,9 +132,9 @@ local Show = Window:AddTab({ Title = "Showcase", Icon = "layers" })
 
 local Toggles = Elements:AddSection({ Title = "Toggles", Icon = "toggle-right" })
 Toggles:AddToggle("Short Form", false, function(v) demo("Short Form", tostring(v)) end)
-Toggles:AddToggle({ Title = "Checkbox", Description = "The default style. Tap anywhere on the row", Flag = "tg_check", Callback = function(v) demo("Checkbox", tostring(v)) end })
+Toggles:AddToggle({ Title = "Checkbox", Description = "Style = \"Checkbox\"", Style = "Checkbox", Flag = "tg_check", Callback = function(v) demo("Checkbox", tostring(v)) end })
 Toggles:AddToggle({ Title = "Starts On", Description = "Default = true runs the callback once on load", Flag = "tg_on", Default = true })
-Toggles:AddToggle({ Title = "Switch", Description = "Style = \"Switch\" for a sliding knob", Flag = "tg_switch", Style = "Switch", Callback = function(v) demo("Switch", tostring(v)) end })
+Toggles:AddToggle({ Title = "Switch", Description = "The default style. Tap anywhere on the row", Flag = "tg_switch", Callback = function(v) demo("Switch", tostring(v)) end })
 Toggles:AddToggle({ Title = "Locked", Locked = true, LockedReason = "Premium only" })
 
 local Extras = Elements:AddSection({ Title = "Toggle Extras", Icon = "settings" })
@@ -187,7 +187,6 @@ local FarmBox = AutoFarm:AddGroupbox({ Title = "Farm", Icon = "play", Side = "Le
 for i = 1, 3 do
 	FarmBox:AddToggle({ Title = "Farm " .. i, Description = "Auto farm area " .. i, Flag = "farm" .. i, Callback = function(v) demo("Farm " .. i, tostring(v)) end })
 	FarmBox:AddSlider({ Title = "Delay", Flag = "farm" .. i .. "_delay", Min = 0, Max = 5, Default = 0.5, Increment = 0.1, Suffix = "s", Depends = "farm" .. i })
-	if i < 3 then FarmBox:AddDivider() end
 end
 
 local UtilBox = AutoFarm:AddGroupbox({ Title = "Utility", Icon = "wrench", Side = "Right" })
@@ -198,7 +197,7 @@ UtilBox:AddToggle({ Title = "Anti AFK", Flag = "util_afk", Default = true })
 
 Buttons:AddButton({ Title = "Toggle Steal Panel", Callback = function() StealPanel:Toggle() end })
 Notes:AddButton({ Title = "Spawned Pet", Callback = function()
-	MX:Notify({ Title = "Eagle", Rarity = "Legendary", Value = "$36.97K/s", Status = "spawned", Extra = "Normal 1.03", Image = LocalPlayer.Character, Duration = 5 })
+	MX:Notify({ Title = "Eagle", Rarity = "Legendary", Value = "$36.97K/s", Status = "spawned", Extra = "Normal 1.03", Image = { Avatar = true }, Duration = 5 })
 end })
 
 local Text = Show:AddSection({ Title = "Text", Icon = "layers" })

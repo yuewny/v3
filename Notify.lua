@@ -225,7 +225,6 @@ function Notify:Send(o)
 	}, inner)
 
 	local lead = rich and 56 or 22
-	local side = rich and 94 or 0
 	local badge = new("Frame", { Size = UDim2.fromOffset(lead, lead), BorderSizePixel = 0 }, top)
 	new("UICorner", { CornerRadius = UDim.new(0, rich and 8 or 6) }, badge)
 	local glyph = new("ImageLabel", {
@@ -248,7 +247,7 @@ function Notify:Send(o)
 	local textCol = new("Frame", {
 		BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(lead + 8, 0),
-		Size = UDim2.new(1, -(lead + 8 + side), 0, 0),
+		Size = UDim2.new(1, -(lead + 8), 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 	}, top)
 	new("UIListLayout", { Padding = UDim.new(0, 1), SortOrder = Enum.SortOrder.LayoutOrder }, textCol)
@@ -286,13 +285,13 @@ function Notify:Send(o)
 	if rich then
 		status = line(top, 0, Enum.Font.BuilderSans, 12, o.Status, Enum.TextXAlignment.Right)
 		status.AnchorPoint = Vector2.new(1, 0)
-		status.Position = UDim2.new(1, 0, 0, 0)
-		status.Size = UDim2.fromOffset(side - 4, 16)
+		status.Position = UDim2.new(1, 0, 0, 19)
+		status.Size = UDim2.fromOffset(84, 16)
 		bind(status, "TextColor3", "Sub")
 		extra = line(top, 0, Enum.Font.BuilderSansBold, 12, o.Extra, Enum.TextXAlignment.Right)
 		extra.AnchorPoint = Vector2.new(1, 0)
-		extra.Position = UDim2.new(1, 0, 0, lead - 16)
-		extra.Size = UDim2.fromOffset(side - 4, 16)
+		extra.Position = UDim2.new(1, 0, 0, 37)
+		extra.Size = UDim2.fromOffset(84, 16)
 		bind(extra, "TextColor3", "Sub")
 	end
 
