@@ -14,6 +14,13 @@ MX:AddTranslations("Indonesia", {
 })
 
 MX:SetChangelog({
+	{ Version = "1.4", Date = "13 Des 2026", Title = "Settings and Quick Bars", Entries = {
+		{ "Tema Mono sebagai bawaan", "up" },
+		{ "Profiles, Webhook, dan Quick Bars", "up" },
+		{ "Gambar game di Home otomatis", "up" },
+		{ "Kartu tema dan drawer bahasa", "up" },
+		{ "Menu gear di header", "down" },
+	} },
 	{ Version = "1.3", Date = "12 Des 2026", Title = "UI update", Entries = {
 		{ "Subtab, header group, dan panel", "up" },
 		{ "Dropdown muncul dari kanan", "up" },
@@ -52,9 +59,7 @@ local Window = MX:CreateWindow({
 	Footer = "MX Hub",
 	NotifyPosition = "TopCenter",
 	Size = Vector2.new(720, 460),
-	TabWidth = 170,
 	MobileButton = "Auto",
-	Effect = "Stars",
 	Home = {
 		Discord = { Title = "MX Discord", Subtitle = "Updates & support", Invite = "discord.gg/example" },
 		Stats = {
@@ -66,15 +71,22 @@ local Window = MX:CreateWindow({
 			{ Title = "Last Item", Icon = "gift", Value = "--" },
 			{ Title = "Best Steal", Icon = "trophy", Value = "--" },
 		},
+		NewsButtons = { { Title = "Elements", Tab = "Elements" }, { Title = "Events", Tab = "Events" } },
 		Inventory = {
 			{ Title = "Backpack", Image = { Avatar = true }, Value = function() return #toolOptions(), 50 end, Button = "Refresh", Callback = function() demo("Backpack", tostring(#toolOptions())) end },
 		},
 	},
-	Settings = true,
+	Settings = {
+		AutoExecute = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/yuewny/v3/main/Example.lua"))()',
+		Webhook = {
+			Categories = { "Flying", "Land" },
+			Mutations = { "Normal", "Golden", "Rainbow" },
+			Events = { "Stolen Items" },
+		},
+	},
 })
 
-Window:AddCategory("Features")
-local Elements = Window:AddTab({ Title = "Elements", Icon = "sliders-horizontal", Badge = "NEW" })
+local Elements = Window:AddTab({ Title = "Elements", Icon = "sliders-horizontal" })
 local AutoFarm = Window:AddTab({ Title = "Auto Farm", Icon = "repeat" })
 
 local Events = Window:AddTab({ Title = "Events", Icon = "gift" })
@@ -82,18 +94,18 @@ local Bounty = Events:AddSubTab({ Title = "Bounty", Icon = "crosshair" })
 local Tundra = Events:AddSubTab({ Title = "Tundra", Icon = "snowflake" })
 local Alien = Events:AddSubTab({ Title = "Alien", Icon = "star" })
 
-local Hunt = Bounty:AddGroupbox({ Title = "Bounty Hunt", Icon = "crosshair", Side = "Left" })
+local Hunt = Bounty:AddGroupbox({ Title = "Bounty Hunt", Icon = "crosshair", IconColor = C(96, 170, 255), Side = "Left" })
 local HuntStats = Hunt:AddStatGrid({ Columns = 2, Items = {
 	{ Title = "Target", Image = { Avatar = true }, Value = LocalPlayer.DisplayName },
 	{ Title = "Stage", Icon = "map", Value = "No contract" },
-	{ Title = "Bounties", Icon = "list", Value = 9 },
-	{ Title = "Reward", Icon = "trophy", Value = "$2.5M" },
+	{ Title = "Bounties", Icon = "list", Value = 9, Max = 25 },
+	{ Title = "Reward", Icon = "trophy", Value = "$2.5M", Note = "per contract" },
 } })
 Hunt:AddToggle({ Title = "Auto Bounty Hunt", Flag = "bounty_auto", Callback = function(v) HuntStats:Set("Stage", v and "Hunting" or "No contract") end })
 Hunt:AddToggle({ Title = "Smash Crates", Flag = "bounty_crates" })
 Hunt:AddSlider({ Title = "Walk Speed", Flag = "bounty_speed", Min = 16, Max = 120, Default = 76 })
 
-local Workbench = Bounty:AddGroupbox({ Title = "Bounty Workbench", Icon = "hammer", Side = "Right" })
+local Workbench = Bounty:AddGroupbox({ Title = "Bounty Workbench", Icon = "hammer", IconColor = C(255, 205, 80), Side = "Right" })
 Workbench:AddDropdown({ Title = "Buy", Flag = "bounty_buy", Values = {
 	{ Name = "Acid Raptor", Rarity = "Legendary", Subtitle = "Pet" },
 	{ Name = "Circuit Core", Rarity = "Rare", Subtitle = "Material" },
@@ -116,18 +128,19 @@ local StealPanel = MX:CreatePanel({
 		{ Title = "Auto Steal", Flag = "panel_auto", Callback = function(v) demo("Auto Steal", tostring(v)) end },
 		{ Title = "Anti Guard", Flag = "panel_guard", Callback = function(v) demo("Anti Guard", tostring(v)) end },
 	},
+	Sort = { "Rarity", "Income", "Weight", "Value", "Index" },
 	OnAction = function(item)
 		session.stolen += 1
+		MX:PostItem({ Event = "Stolen Items", Name = item.Name, Category = item.Category, Rarity = item.Rarity, Mutation = "Normal", Weight = item.Weight, Value = item.Order, ValueText = item.Value })
 		MX:Notify({ Title = item.Name, Rarity = item.Rarity, Value = item.Value, Image = item.Image, Status = "selected", Extra = item.Extra, Duration = 4 })
 	end,
 	Items = {
-		{ Name = "Glacier Walrus", Rarity = "Cosmic", Value = "$62M/s", Order = 62e6, Extra = "x1.02", Image = { Avatar = true } },
-		{ Name = "Demon Hound", Rarity = "Legendary", Value = "$21.6M/s", Order = 21.6e6, Extra = "x0.92", Image = { Avatar = true, Type = "Head" } },
-		{ Name = "Albatross", Rarity = "Epic", Value = "$7.73K/s", Order = 7730, Extra = "x0.87", Image = { Game = true } },
+		{ Name = "Glacier Walrus", Rarity = "Cosmic", Value = "$62M/s", Order = 62e6, Extra = "x1.02", Category = "Land", Weight = 40, Index = 2, Image = { Avatar = true } },
+		{ Name = "Demon Hound", Rarity = "Legendary", Value = "$21.6M/s", Order = 21.6e6, Extra = "x0.92", Category = "Land", Weight = 55, Index = 1, Image = { Avatar = true, Type = "Head" } },
+		{ Name = "Albatross", Rarity = "Epic", Value = "$7.73K/s", Order = 7730, Extra = "x0.87", Category = "Flying", Weight = 12, Index = 3, Image = { Game = true } },
 	},
 })
 
-Window:AddCategory("Extras")
 local Show = Window:AddTab({ Title = "Showcase", Icon = "layers" })
 
 local Toggles = Elements:AddSection({ Title = "Toggles", Icon = "toggle-right" })
@@ -236,6 +249,9 @@ Logic:AddSlider({ Title = "Range", Flag = "dep_range", Min = 10, Max = 360, Defa
 local Group = Logic:AddGroupbox({ Title = "Combat" })
 Group:AddToggle("Auto Attack", false, function(v) demo("Auto Attack", tostring(v)) end)
 Group:AddSlider({ Title = "Range", Min = 1, Max = 50, Default = 10 })
+
+Window:AddPlayerTab()
+Window:AddVisualsTab()
 
 MX:LoadAutoConfig()
 MX:Info("MX HUB", "Loaded. Tap the MX button or press INSERT.")
