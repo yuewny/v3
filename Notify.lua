@@ -38,11 +38,12 @@ local Notify = {
 		OnAccent = C3(255, 255, 255),
 	},
 	Types = { Info = true, Success = true, Warning = true, Error = true },
+	IconUrl = "https://raw.githubusercontent.com/yuewny/v3/main/icons/mono/",
 	Icons = {
-		Info = "rbxassetid://10723415903",
-		Success = "rbxassetid://10709790644",
-		Warning = "rbxassetid://10709753149",
-		Error = "rbxassetid://10747384394",
+		Info = "info",
+		Success = "circle-check",
+		Warning = "triangle-alert",
+		Error = "circle-x",
 	},
 }
 
@@ -135,9 +136,28 @@ end
 
 place(Notify.Config.Position)
 
+local Cached = {}
+
+local function fetch(url)
+	if Cached[url] then return Cached[url] end
+	if not (writefile and getcustomasset) then return nil end
+	local ok, data = pcall(function() return game:HttpGet(url) end)
+	if not ok or type(data) ~= "string" or data:sub(2, 4) ~= "PNG" then return nil end
+	local path = "MXNotify_" .. url:match("([%w%-]+)%.png$") .. ".png"
+	if not pcall(writefile, path, data) then return nil end
+	local loaded, asset = pcall(getcustomasset, path)
+	if loaded then Cached[url] = asset end
+	return Cached[url]
+end
+
 function Notify.Renderer(label, source)
 	if type(source) == "number" then
 		label.Image = "rbxassetid://" .. source
+	elseif type(source) == "string" and source:find("^https?://") then
+		task.spawn(function()
+			local asset = fetch(source)
+			if asset and label.Parent then label.Image = asset end
+		end)
 	elseif type(source) == "string" then
 		label.Image = source:match("^%d+$") and ("rbxassetid://" .. source) or source
 	elseif typeof(source) == "Instance" then
@@ -155,8 +175,9 @@ end
 
 local function iconFor(icon, kind)
 	if type(icon) == "number" then return "rbxassetid://" .. icon end
-	if type(icon) == "string" and icon ~= "" then return icon end
-	return Notify.Icons[kind]
+	local name = (type(icon) == "string" and icon ~= "") and icon or Notify.Icons[kind]
+	if name:match("^[a-z][a-z0-9%-]*$") then return Notify.IconUrl .. name .. ".png" end
+	return name
 end
 
 function Notify:Send(o)
@@ -240,7 +261,7 @@ function Notify:Send(o)
 		Notify.Renderer(glyph, o.Image)
 	else
 		badge.BackgroundColor3 = color()
-		glyph.Image = iconFor(o.Icon, kind)
+		Notify.Renderer(glyph, iconFor(o.Icon, kind))
 		bind(glyph, "ImageColor3", "OnAccent")
 	end
 
@@ -421,7 +442,7 @@ function Notify:Send(o)
 		if closed or type(n) ~= "table" then return end
 		if n.Type and Notify.Types[n.Type] then
 			kind = n.Type
-			if not rich then glyph.Image = iconFor(n.Icon, kind) end
+			if not rich then Notify.Renderer(glyph, iconFor(n.Icon, kind)) end
 			Painters[wrap].paint()
 		end
 		if n.Image and rich then Notify.Renderer(glyph, n.Image) end

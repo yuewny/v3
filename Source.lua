@@ -252,7 +252,7 @@ local function Bind(o, map)
 		PruneAt = math.max(600, w * 2)
 	end
 end
-MX.GlassLevel = 1
+MX.GlassLevel = 0.4
 local function GlassAlpha(a)
 	return a >= 1 and 1 or math.clamp(a * MX.GlassLevel, 0, 0.92)
 end
@@ -407,12 +407,6 @@ end
 
 local PtrD = GuiService:GetGuiInset()
 local function Inset() return GuiService:GetGuiInset() end
-local function TopInset()
-	local t = GuiService:GetGuiInset().Y
-	local ok, r = pcall(function() return GuiService.TopbarInset.Height end)
-	if ok and type(r) == "number" and r > t then t = r end
-	return t
-end
 local function GuiPos(i)
 	return Vector2.new(i.Position.X, i.Position.Y) + PtrD
 end
@@ -513,855 +507,79 @@ local function Drag(handle, o)
 	end)
 end
 
-local IconLib = (function()
-return {
-	assets = {
-		["lucide-accessibility"] = "rbxassetid://10709751939",
-		["lucide-activity"] = "rbxassetid://10709752035",
-		["lucide-air-vent"] = "rbxassetid://10709752131",
-		["lucide-airplay"] = "rbxassetid://10709752254",
-		["lucide-alarm-check"] = "rbxassetid://10709752405",
-		["lucide-alarm-clock"] = "rbxassetid://10709752630",
-		["lucide-alarm-clock-off"] = "rbxassetid://10709752508",
-		["lucide-alarm-minus"] = "rbxassetid://10709752732",
-		["lucide-alarm-plus"] = "rbxassetid://10709752825",
-		["lucide-album"] = "rbxassetid://10709752906",
-		["lucide-alert-circle"] = "rbxassetid://10709752996",
-		["lucide-alert-octagon"] = "rbxassetid://10709753064",
-		["lucide-alert-triangle"] = "rbxassetid://10709753149",
-		["lucide-align-center"] = "rbxassetid://10709753570",
-		["lucide-align-center-horizontal"] = "rbxassetid://10709753272",
-		["lucide-align-center-vertical"] = "rbxassetid://10709753421",
-		["lucide-align-end-horizontal"] = "rbxassetid://10709753692",
-		["lucide-align-end-vertical"] = "rbxassetid://10709753808",
-		["lucide-align-horizontal-distribute-center"] = "rbxassetid://10747779791",
-		["lucide-align-horizontal-distribute-end"] = "rbxassetid://10747784534",
-		["lucide-align-horizontal-distribute-start"] = "rbxassetid://10709754118",
-		["lucide-align-horizontal-justify-center"] = "rbxassetid://10709754204",
-		["lucide-align-horizontal-justify-end"] = "rbxassetid://10709754317",
-		["lucide-align-horizontal-justify-start"] = "rbxassetid://10709754436",
-		["lucide-align-horizontal-space-around"] = "rbxassetid://10709754590",
-		["lucide-align-horizontal-space-between"] = "rbxassetid://10709754749",
-		["lucide-align-justify"] = "rbxassetid://10709759610",
-		["lucide-align-left"] = "rbxassetid://10709759764",
-		["lucide-align-right"] = "rbxassetid://10709759895",
-		["lucide-align-start-horizontal"] = "rbxassetid://10709760051",
-		["lucide-align-start-vertical"] = "rbxassetid://10709760244",
-		["lucide-align-vertical-distribute-center"] = "rbxassetid://10709760351",
-		["lucide-align-vertical-distribute-end"] = "rbxassetid://10709760434",
-		["lucide-align-vertical-distribute-start"] = "rbxassetid://10709760612",
-		["lucide-align-vertical-justify-center"] = "rbxassetid://10709760814",
-		["lucide-align-vertical-justify-end"] = "rbxassetid://10709761003",
-		["lucide-align-vertical-justify-start"] = "rbxassetid://10709761176",
-		["lucide-align-vertical-space-around"] = "rbxassetid://10709761324",
-		["lucide-align-vertical-space-between"] = "rbxassetid://10709761434",
-		["lucide-anchor"] = "rbxassetid://10709761530",
-		["lucide-angry"] = "rbxassetid://10709761629",
-		["lucide-annoyed"] = "rbxassetid://10709761722",
-		["lucide-aperture"] = "rbxassetid://10709761813",
-		["lucide-apple"] = "rbxassetid://10709761889",
-		["lucide-archive"] = "rbxassetid://10709762233",
-		["lucide-archive-restore"] = "rbxassetid://10709762058",
-		["lucide-armchair"] = "rbxassetid://10709762327",
-		["lucide-arrow-big-down"] = "rbxassetid://10747796644",
-		["lucide-arrow-big-left"] = "rbxassetid://10709762574",
-		["lucide-arrow-big-right"] = "rbxassetid://10709762727",
-		["lucide-arrow-big-up"] = "rbxassetid://10709762879",
-		["lucide-arrow-down"] = "rbxassetid://10709767827",
-		["lucide-arrow-down-circle"] = "rbxassetid://10709763034",
-		["lucide-arrow-down-left"] = "rbxassetid://10709767656",
-		["lucide-arrow-down-right"] = "rbxassetid://10709767750",
-		["lucide-arrow-left"] = "rbxassetid://10709768114",
-		["lucide-arrow-left-circle"] = "rbxassetid://10709767936",
-		["lucide-arrow-left-right"] = "rbxassetid://10709768019",
-		["lucide-arrow-right"] = "rbxassetid://10709768347",
-		["lucide-arrow-right-circle"] = "rbxassetid://10709768226",
-		["lucide-arrow-up"] = "rbxassetid://10709768939",
-		["lucide-arrow-up-circle"] = "rbxassetid://10709768432",
-		["lucide-arrow-up-down"] = "rbxassetid://10709768538",
-		["lucide-arrow-up-left"] = "rbxassetid://10709768661",
-		["lucide-arrow-up-right"] = "rbxassetid://10709768787",
-		["lucide-asterisk"] = "rbxassetid://10709769095",
-		["lucide-at-sign"] = "rbxassetid://10709769286",
-		["lucide-award"] = "rbxassetid://10709769406",
-		["lucide-axe"] = "rbxassetid://10709769508",
-		["lucide-axis-3d"] = "rbxassetid://10709769598",
-		["lucide-baby"] = "rbxassetid://10709769732",
-		["lucide-backpack"] = "rbxassetid://10709769841",
-		["lucide-baggage-claim"] = "rbxassetid://10709769935",
-		["lucide-banana"] = "rbxassetid://10709770005",
-		["lucide-banknote"] = "rbxassetid://10709770178",
-		["lucide-bar-chart"] = "rbxassetid://10709773755",
-		["lucide-bar-chart-2"] = "rbxassetid://10709770317",
-		["lucide-bar-chart-3"] = "rbxassetid://10709770431",
-		["lucide-bar-chart-4"] = "rbxassetid://10709770560",
-		["lucide-bar-chart-horizontal"] = "rbxassetid://10709773669",
-		["lucide-barcode"] = "rbxassetid://10747360675",
-		["lucide-baseline"] = "rbxassetid://10709773863",
-		["lucide-bath"] = "rbxassetid://10709773963",
-		["lucide-battery"] = "rbxassetid://10709774640",
-		["lucide-battery-charging"] = "rbxassetid://10709774068",
-		["lucide-battery-full"] = "rbxassetid://10709774206",
-		["lucide-battery-low"] = "rbxassetid://10709774370",
-		["lucide-battery-medium"] = "rbxassetid://10709774513",
-		["lucide-beaker"] = "rbxassetid://10709774756",
-		["lucide-bed"] = "rbxassetid://10709775036",
-		["lucide-bed-double"] = "rbxassetid://10709774864",
-		["lucide-bed-single"] = "rbxassetid://10709774968",
-		["lucide-beer"] = "rbxassetid://10709775167",
-		["lucide-bell"] = "rbxassetid://10709775704",
-		["lucide-bell-minus"] = "rbxassetid://10709775241",
-		["lucide-bell-off"] = "rbxassetid://10709775320",
-		["lucide-bell-plus"] = "rbxassetid://10709775448",
-		["lucide-bell-ring"] = "rbxassetid://10709775560",
-		["lucide-bike"] = "rbxassetid://10709775894",
-		["lucide-binary"] = "rbxassetid://10709776050",
-		["lucide-bitcoin"] = "rbxassetid://10709776126",
-		["lucide-bluetooth"] = "rbxassetid://10709776655",
-		["lucide-bluetooth-connected"] = "rbxassetid://10709776240",
-		["lucide-bluetooth-off"] = "rbxassetid://10709776344",
-		["lucide-bluetooth-searching"] = "rbxassetid://10709776501",
-		["lucide-bold"] = "rbxassetid://10747813908",
-		["lucide-bomb"] = "rbxassetid://10709781460",
-		["lucide-bone"] = "rbxassetid://10709781605",
-		["lucide-book"] = "rbxassetid://10709781824",
-		["lucide-book-open"] = "rbxassetid://10709781717",
-		["lucide-bookmark"] = "rbxassetid://10709782154",
-		["lucide-bookmark-minus"] = "rbxassetid://10709781919",
-		["lucide-bookmark-plus"] = "rbxassetid://10709782044",
-		["lucide-bot"] = "rbxassetid://10709782230",
-		["lucide-box"] = "rbxassetid://10709782497",
-		["lucide-box-select"] = "rbxassetid://10709782342",
-		["lucide-boxes"] = "rbxassetid://10709782582",
-		["lucide-briefcase"] = "rbxassetid://10709782662",
-		["lucide-brush"] = "rbxassetid://10709782758",
-		["lucide-bug"] = "rbxassetid://10709782845",
-		["lucide-building"] = "rbxassetid://10709783051",
-		["lucide-building-2"] = "rbxassetid://10709782939",
-		["lucide-bus"] = "rbxassetid://10709783137",
-		["lucide-cake"] = "rbxassetid://10709783217",
-		["lucide-calculator"] = "rbxassetid://10709783311",
-		["lucide-calendar"] = "rbxassetid://10709789505",
-		["lucide-calendar-check"] = "rbxassetid://10709783474",
-		["lucide-calendar-check-2"] = "rbxassetid://10709783392",
-		["lucide-calendar-clock"] = "rbxassetid://10709783577",
-		["lucide-calendar-days"] = "rbxassetid://10709783673",
-		["lucide-calendar-heart"] = "rbxassetid://10709783835",
-		["lucide-calendar-minus"] = "rbxassetid://10709783959",
-		["lucide-calendar-off"] = "rbxassetid://10709788784",
-		["lucide-calendar-plus"] = "rbxassetid://10709788937",
-		["lucide-calendar-range"] = "rbxassetid://10709789053",
-		["lucide-calendar-search"] = "rbxassetid://10709789200",
-		["lucide-calendar-x"] = "rbxassetid://10709789407",
-		["lucide-calendar-x-2"] = "rbxassetid://10709789329",
-		["lucide-camera"] = "rbxassetid://10709789686",
-		["lucide-camera-off"] = "rbxassetid://10747822677",
-		["lucide-car"] = "rbxassetid://10709789810",
-		["lucide-carrot"] = "rbxassetid://10709789960",
-		["lucide-cast"] = "rbxassetid://10709790097",
-		["lucide-charge"] = "rbxassetid://10709790202",
-		["lucide-check"] = "rbxassetid://10709790644",
-		["lucide-check-circle"] = "rbxassetid://10709790387",
-		["lucide-check-circle-2"] = "rbxassetid://10709790298",
-		["lucide-check-square"] = "rbxassetid://10709790537",
-		["lucide-chef-hat"] = "rbxassetid://10709790757",
-		["lucide-cherry"] = "rbxassetid://10709790875",
-		["lucide-chevron-down"] = "rbxassetid://10709790948",
-		["lucide-chevron-first"] = "rbxassetid://10709791015",
-		["lucide-chevron-last"] = "rbxassetid://10709791130",
-		["lucide-chevron-left"] = "rbxassetid://10709791281",
-		["lucide-chevron-right"] = "rbxassetid://10709791437",
-		["lucide-chevron-up"] = "rbxassetid://10709791523",
-		["lucide-chevrons-down"] = "rbxassetid://10709796864",
-		["lucide-chevrons-down-up"] = "rbxassetid://10709791632",
-		["lucide-chevrons-left"] = "rbxassetid://10709797151",
-		["lucide-chevrons-left-right"] = "rbxassetid://10709797006",
-		["lucide-chevrons-right"] = "rbxassetid://10709797382",
-		["lucide-chevrons-right-left"] = "rbxassetid://10709797274",
-		["lucide-chevrons-up"] = "rbxassetid://10709797622",
-		["lucide-chevrons-up-down"] = "rbxassetid://10709797508",
-		["lucide-chrome"] = "rbxassetid://10709797725",
-		["lucide-circle"] = "rbxassetid://10709798174",
-		["lucide-circle-dot"] = "rbxassetid://10709797837",
-		["lucide-circle-ellipsis"] = "rbxassetid://10709797985",
-		["lucide-circle-slashed"] = "rbxassetid://10709798100",
-		["lucide-citrus"] = "rbxassetid://10709798276",
-		["lucide-clapperboard"] = "rbxassetid://10709798350",
-		["lucide-clipboard"] = "rbxassetid://10709799288",
-		["lucide-clipboard-check"] = "rbxassetid://10709798443",
-		["lucide-clipboard-copy"] = "rbxassetid://10709798574",
-		["lucide-clipboard-edit"] = "rbxassetid://10709798682",
-		["lucide-clipboard-list"] = "rbxassetid://10709798792",
-		["lucide-clipboard-signature"] = "rbxassetid://10709798890",
-		["lucide-clipboard-type"] = "rbxassetid://10709798999",
-		["lucide-clipboard-x"] = "rbxassetid://10709799124",
-		["lucide-clock"] = "rbxassetid://10709805144",
-		["lucide-clock-1"] = "rbxassetid://10709799535",
-		["lucide-clock-10"] = "rbxassetid://10709799718",
-		["lucide-clock-11"] = "rbxassetid://10709799818",
-		["lucide-clock-12"] = "rbxassetid://10709799962",
-		["lucide-clock-2"] = "rbxassetid://10709803876",
-		["lucide-clock-3"] = "rbxassetid://10709803989",
-		["lucide-clock-4"] = "rbxassetid://10709804164",
-		["lucide-clock-5"] = "rbxassetid://10709804291",
-		["lucide-clock-6"] = "rbxassetid://10709804435",
-		["lucide-clock-7"] = "rbxassetid://10709804599",
-		["lucide-clock-8"] = "rbxassetid://10709804784",
-		["lucide-clock-9"] = "rbxassetid://10709804996",
-		["lucide-cloud"] = "rbxassetid://10709806740",
-		["lucide-cloud-cog"] = "rbxassetid://10709805262",
-		["lucide-cloud-drizzle"] = "rbxassetid://10709805371",
-		["lucide-cloud-fog"] = "rbxassetid://10709805477",
-		["lucide-cloud-hail"] = "rbxassetid://10709805596",
-		["lucide-cloud-lightning"] = "rbxassetid://10709805727",
-		["lucide-cloud-moon"] = "rbxassetid://10709805942",
-		["lucide-cloud-moon-rain"] = "rbxassetid://10709805838",
-		["lucide-cloud-off"] = "rbxassetid://10709806060",
-		["lucide-cloud-rain"] = "rbxassetid://10709806277",
-		["lucide-cloud-rain-wind"] = "rbxassetid://10709806166",
-		["lucide-cloud-snow"] = "rbxassetid://10709806374",
-		["lucide-cloud-sun"] = "rbxassetid://10709806631",
-		["lucide-cloud-sun-rain"] = "rbxassetid://10709806475",
-		["lucide-cloudy"] = "rbxassetid://10709806859",
-		["lucide-clover"] = "rbxassetid://10709806995",
-		["lucide-code"] = "rbxassetid://10709810463",
-		["lucide-code-2"] = "rbxassetid://10709807111",
-		["lucide-codepen"] = "rbxassetid://10709810534",
-		["lucide-codesandbox"] = "rbxassetid://10709810676",
-		["lucide-coffee"] = "rbxassetid://10709810814",
-		["lucide-cog"] = "rbxassetid://10709810948",
-		["lucide-coins"] = "rbxassetid://10709811110",
-		["lucide-columns"] = "rbxassetid://10709811261",
-		["lucide-command"] = "rbxassetid://10709811365",
-		["lucide-compass"] = "rbxassetid://10709811445",
-		["lucide-component"] = "rbxassetid://10709811595",
-		["lucide-concierge-bell"] = "rbxassetid://10709811706",
-		["lucide-connection"] = "rbxassetid://10747361219",
-		["lucide-contact"] = "rbxassetid://10709811834",
-		["lucide-contrast"] = "rbxassetid://10709811939",
-		["lucide-cookie"] = "rbxassetid://10709812067",
-		["lucide-copy"] = "rbxassetid://10709812159",
-		["lucide-copyleft"] = "rbxassetid://10709812251",
-		["lucide-copyright"] = "rbxassetid://10709812311",
-		["lucide-corner-down-left"] = "rbxassetid://10709812396",
-		["lucide-corner-down-right"] = "rbxassetid://10709812485",
-		["lucide-corner-left-down"] = "rbxassetid://10709812632",
-		["lucide-corner-left-up"] = "rbxassetid://10709812784",
-		["lucide-corner-right-down"] = "rbxassetid://10709812939",
-		["lucide-corner-right-up"] = "rbxassetid://10709813094",
-		["lucide-corner-up-left"] = "rbxassetid://10709813185",
-		["lucide-corner-up-right"] = "rbxassetid://10709813281",
-		["lucide-cpu"] = "rbxassetid://10709813383",
-		["lucide-croissant"] = "rbxassetid://10709818125",
-		["lucide-crop"] = "rbxassetid://10709818245",
-		["lucide-cross"] = "rbxassetid://10709818399",
-		["lucide-crosshair"] = "rbxassetid://10709818534",
-		["lucide-crown"] = "rbxassetid://10709818626",
-		["lucide-cup-soda"] = "rbxassetid://10709818763",
-		["lucide-curly-braces"] = "rbxassetid://10709818847",
-		["lucide-currency"] = "rbxassetid://10709818931",
-		["lucide-database"] = "rbxassetid://10709818996",
-		["lucide-delete"] = "rbxassetid://10709819059",
-		["lucide-diamond"] = "rbxassetid://10709819149",
-		["lucide-dice-1"] = "rbxassetid://10709819266",
-		["lucide-dice-2"] = "rbxassetid://10709819361",
-		["lucide-dice-3"] = "rbxassetid://10709819508",
-		["lucide-dice-4"] = "rbxassetid://10709819670",
-		["lucide-dice-5"] = "rbxassetid://10709819801",
-		["lucide-dice-6"] = "rbxassetid://10709819896",
-		["lucide-dices"] = "rbxassetid://10723343321",
-		["lucide-diff"] = "rbxassetid://10723343416",
-		["lucide-disc"] = "rbxassetid://10723343537",
-		["lucide-divide"] = "rbxassetid://10723343805",
-		["lucide-divide-circle"] = "rbxassetid://10723343636",
-		["lucide-divide-square"] = "rbxassetid://10723343737",
-		["lucide-dollar-sign"] = "rbxassetid://10723343958",
-		["lucide-download"] = "rbxassetid://10723344270",
-		["lucide-download-cloud"] = "rbxassetid://10723344088",
-		["lucide-droplet"] = "rbxassetid://10723344432",
-		["lucide-droplets"] = "rbxassetid://10734883356",
-		["lucide-drumstick"] = "rbxassetid://10723344737",
-		["lucide-edit"] = "rbxassetid://10734883598",
-		["lucide-edit-2"] = "rbxassetid://10723344885",
-		["lucide-edit-3"] = "rbxassetid://10723345088",
-		["lucide-egg"] = "rbxassetid://10723345518",
-		["lucide-egg-fried"] = "rbxassetid://10723345347",
-		["lucide-electricity"] = "rbxassetid://10723345749",
-		["lucide-electricity-off"] = "rbxassetid://10723345643",
-		["lucide-equal"] = "rbxassetid://10723345990",
-		["lucide-equal-not"] = "rbxassetid://10723345866",
-		["lucide-eraser"] = "rbxassetid://10723346158",
-		["lucide-euro"] = "rbxassetid://10723346372",
-		["lucide-expand"] = "rbxassetid://10723346553",
-		["lucide-external-link"] = "rbxassetid://10723346684",
-		["lucide-eye"] = "rbxassetid://10723346959",
-		["lucide-eye-off"] = "rbxassetid://10723346871",
-		["lucide-factory"] = "rbxassetid://10723347051",
-		["lucide-fan"] = "rbxassetid://10723354359",
-		["lucide-fast-forward"] = "rbxassetid://10723354521",
-		["lucide-feather"] = "rbxassetid://10723354671",
-		["lucide-figma"] = "rbxassetid://10723354801",
-		["lucide-file"] = "rbxassetid://10723374641",
-		["lucide-file-archive"] = "rbxassetid://10723354921",
-		["lucide-file-audio"] = "rbxassetid://10723355148",
-		["lucide-file-audio-2"] = "rbxassetid://10723355026",
-		["lucide-file-axis-3d"] = "rbxassetid://10723355272",
-		["lucide-file-badge"] = "rbxassetid://10723355622",
-		["lucide-file-badge-2"] = "rbxassetid://10723355451",
-		["lucide-file-bar-chart"] = "rbxassetid://10723355887",
-		["lucide-file-bar-chart-2"] = "rbxassetid://10723355746",
-		["lucide-file-box"] = "rbxassetid://10723355989",
-		["lucide-file-check"] = "rbxassetid://10723356210",
-		["lucide-file-check-2"] = "rbxassetid://10723356100",
-		["lucide-file-clock"] = "rbxassetid://10723356329",
-		["lucide-file-code"] = "rbxassetid://10723356507",
-		["lucide-file-cog"] = "rbxassetid://10723356830",
-		["lucide-file-cog-2"] = "rbxassetid://10723356676",
-		["lucide-file-diff"] = "rbxassetid://10723357039",
-		["lucide-file-digit"] = "rbxassetid://10723357151",
-		["lucide-file-down"] = "rbxassetid://10723357322",
-		["lucide-file-edit"] = "rbxassetid://10723357495",
-		["lucide-file-heart"] = "rbxassetid://10723357637",
-		["lucide-file-image"] = "rbxassetid://10723357790",
-		["lucide-file-input"] = "rbxassetid://10723357933",
-		["lucide-file-json"] = "rbxassetid://10723364435",
-		["lucide-file-json-2"] = "rbxassetid://10723364361",
-		["lucide-file-key"] = "rbxassetid://10723364605",
-		["lucide-file-key-2"] = "rbxassetid://10723364515",
-		["lucide-file-line-chart"] = "rbxassetid://10723364725",
-		["lucide-file-lock"] = "rbxassetid://10723364957",
-		["lucide-file-lock-2"] = "rbxassetid://10723364861",
-		["lucide-file-minus"] = "rbxassetid://10723365254",
-		["lucide-file-minus-2"] = "rbxassetid://10723365086",
-		["lucide-file-output"] = "rbxassetid://10723365457",
-		["lucide-file-pie-chart"] = "rbxassetid://10723365598",
-		["lucide-file-plus"] = "rbxassetid://10723365877",
-		["lucide-file-plus-2"] = "rbxassetid://10723365766",
-		["lucide-file-question"] = "rbxassetid://10723365987",
-		["lucide-file-scan"] = "rbxassetid://10723366167",
-		["lucide-file-search"] = "rbxassetid://10723366550",
-		["lucide-file-search-2"] = "rbxassetid://10723366340",
-		["lucide-file-signature"] = "rbxassetid://10723366741",
-		["lucide-file-spreadsheet"] = "rbxassetid://10723366962",
-		["lucide-file-symlink"] = "rbxassetid://10723367098",
-		["lucide-file-terminal"] = "rbxassetid://10723367244",
-		["lucide-file-text"] = "rbxassetid://10723367380",
-		["lucide-file-type"] = "rbxassetid://10723367606",
-		["lucide-file-type-2"] = "rbxassetid://10723367509",
-		["lucide-file-up"] = "rbxassetid://10723367734",
-		["lucide-file-video"] = "rbxassetid://10723373884",
-		["lucide-file-video-2"] = "rbxassetid://10723367834",
-		["lucide-file-volume"] = "rbxassetid://10723374172",
-		["lucide-file-volume-2"] = "rbxassetid://10723374030",
-		["lucide-file-warning"] = "rbxassetid://10723374276",
-		["lucide-file-x"] = "rbxassetid://10723374544",
-		["lucide-file-x-2"] = "rbxassetid://10723374378",
-		["lucide-files"] = "rbxassetid://10723374759",
-		["lucide-film"] = "rbxassetid://10723374981",
-		["lucide-filter"] = "rbxassetid://10723375128",
-		["lucide-fingerprint"] = "rbxassetid://10723375250",
-		["lucide-flag"] = "rbxassetid://10723375890",
-		["lucide-flag-off"] = "rbxassetid://10723375443",
-		["lucide-flag-triangle-left"] = "rbxassetid://10723375608",
-		["lucide-flag-triangle-right"] = "rbxassetid://10723375727",
-		["lucide-flame"] = "rbxassetid://10723376114",
-		["lucide-flashlight"] = "rbxassetid://10723376471",
-		["lucide-flashlight-off"] = "rbxassetid://10723376365",
-		["lucide-flask-conical"] = "rbxassetid://10734883986",
-		["lucide-flask-round"] = "rbxassetid://10723376614",
-		["lucide-flip-horizontal"] = "rbxassetid://10723376884",
-		["lucide-flip-horizontal-2"] = "rbxassetid://10723376745",
-		["lucide-flip-vertical"] = "rbxassetid://10723377138",
-		["lucide-flip-vertical-2"] = "rbxassetid://10723377026",
-		["lucide-flower"] = "rbxassetid://10747830374",
-		["lucide-flower-2"] = "rbxassetid://10723377305",
-		["lucide-focus"] = "rbxassetid://10723377537",
-		["lucide-folder"] = "rbxassetid://10723387563",
-		["lucide-folder-archive"] = "rbxassetid://10723384478",
-		["lucide-folder-check"] = "rbxassetid://10723384605",
-		["lucide-folder-clock"] = "rbxassetid://10723384731",
-		["lucide-folder-closed"] = "rbxassetid://10723384893",
-		["lucide-folder-cog"] = "rbxassetid://10723385213",
-		["lucide-folder-cog-2"] = "rbxassetid://10723385036",
-		["lucide-folder-down"] = "rbxassetid://10723385338",
-		["lucide-folder-edit"] = "rbxassetid://10723385445",
-		["lucide-folder-heart"] = "rbxassetid://10723385545",
-		["lucide-folder-input"] = "rbxassetid://10723385721",
-		["lucide-folder-key"] = "rbxassetid://10723385848",
-		["lucide-folder-lock"] = "rbxassetid://10723386005",
-		["lucide-folder-minus"] = "rbxassetid://10723386127",
-		["lucide-folder-open"] = "rbxassetid://10723386277",
-		["lucide-folder-output"] = "rbxassetid://10723386386",
-		["lucide-folder-plus"] = "rbxassetid://10723386531",
-		["lucide-folder-search"] = "rbxassetid://10723386787",
-		["lucide-folder-search-2"] = "rbxassetid://10723386674",
-		["lucide-folder-symlink"] = "rbxassetid://10723386930",
-		["lucide-folder-tree"] = "rbxassetid://10723387085",
-		["lucide-folder-up"] = "rbxassetid://10723387265",
-		["lucide-folder-x"] = "rbxassetid://10723387448",
-		["lucide-folders"] = "rbxassetid://10723387721",
-		["lucide-form-input"] = "rbxassetid://10723387841",
-		["lucide-forward"] = "rbxassetid://10723388016",
-		["lucide-frame"] = "rbxassetid://10723394389",
-		["lucide-framer"] = "rbxassetid://10723394565",
-		["lucide-frown"] = "rbxassetid://10723394681",
-		["lucide-fuel"] = "rbxassetid://10723394846",
-		["lucide-function-square"] = "rbxassetid://10723395041",
-		["lucide-gamepad"] = "rbxassetid://10723395457",
-		["lucide-gamepad-2"] = "rbxassetid://10723395215",
-		["lucide-gauge"] = "rbxassetid://10723395708",
-		["lucide-gavel"] = "rbxassetid://10723395896",
-		["lucide-gem"] = "rbxassetid://10723396000",
-		["lucide-ghost"] = "rbxassetid://10723396107",
-		["lucide-gift"] = "rbxassetid://10723396402",
-		["lucide-gift-card"] = "rbxassetid://10723396225",
-		["lucide-git-branch"] = "rbxassetid://10723396676",
-		["lucide-git-branch-plus"] = "rbxassetid://10723396542",
-		["lucide-git-commit"] = "rbxassetid://10723396812",
-		["lucide-git-compare"] = "rbxassetid://10723396954",
-		["lucide-git-fork"] = "rbxassetid://10723397049",
-		["lucide-git-merge"] = "rbxassetid://10723397165",
-		["lucide-git-pull-request"] = "rbxassetid://10723397431",
-		["lucide-git-pull-request-closed"] = "rbxassetid://10723397268",
-		["lucide-git-pull-request-draft"] = "rbxassetid://10734884302",
-		["lucide-glass"] = "rbxassetid://10723397788",
-		["lucide-glass-2"] = "rbxassetid://10723397529",
-		["lucide-glass-water"] = "rbxassetid://10723397678",
-		["lucide-glasses"] = "rbxassetid://10723397895",
-		["lucide-globe"] = "rbxassetid://10723404337",
-		["lucide-globe-2"] = "rbxassetid://10723398002",
-		["lucide-grab"] = "rbxassetid://10723404472",
-		["lucide-graduation-cap"] = "rbxassetid://10723404691",
-		["lucide-grape"] = "rbxassetid://10723404822",
-		["lucide-grid"] = "rbxassetid://10723404936",
-		["lucide-grip-horizontal"] = "rbxassetid://10723405089",
-		["lucide-grip-vertical"] = "rbxassetid://10723405236",
-		["lucide-hammer"] = "rbxassetid://10723405360",
-		["lucide-hand"] = "rbxassetid://10723405649",
-		["lucide-hand-metal"] = "rbxassetid://10723405508",
-		["lucide-hard-drive"] = "rbxassetid://10723405749",
-		["lucide-hard-hat"] = "rbxassetid://10723405859",
-		["lucide-hash"] = "rbxassetid://10723405975",
-		["lucide-haze"] = "rbxassetid://10723406078",
-		["lucide-headphones"] = "rbxassetid://10723406165",
-		["lucide-heart"] = "rbxassetid://10723406885",
-		["lucide-heart-crack"] = "rbxassetid://10723406299",
-		["lucide-heart-handshake"] = "rbxassetid://10723406480",
-		["lucide-heart-off"] = "rbxassetid://10723406662",
-		["lucide-heart-pulse"] = "rbxassetid://10723406795",
-		["lucide-help-circle"] = "rbxassetid://10723406988",
-		["lucide-hexagon"] = "rbxassetid://10723407092",
-		["lucide-highlighter"] = "rbxassetid://10723407192",
-		["lucide-history"] = "rbxassetid://10723407335",
-		["lucide-home"] = "rbxassetid://10723407389",
-		["lucide-hourglass"] = "rbxassetid://10723407498",
-		["lucide-ice-cream"] = "rbxassetid://10723414308",
-		["lucide-image"] = "rbxassetid://10723415040",
-		["lucide-image-minus"] = "rbxassetid://10723414487",
-		["lucide-image-off"] = "rbxassetid://10723414677",
-		["lucide-image-plus"] = "rbxassetid://10723414827",
-		["lucide-import"] = "rbxassetid://10723415205",
-		["lucide-inbox"] = "rbxassetid://10723415335",
-		["lucide-indent"] = "rbxassetid://10723415494",
-		["lucide-indian-rupee"] = "rbxassetid://10723415642",
-		["lucide-infinity"] = "rbxassetid://10723415766",
-		["lucide-info"] = "rbxassetid://10723415903",
-		["lucide-inspect"] = "rbxassetid://10723416057",
-		["lucide-italic"] = "rbxassetid://10723416195",
-		["lucide-japanese-yen"] = "rbxassetid://10723416363",
-		["lucide-joystick"] = "rbxassetid://10723416527",
-		["lucide-key"] = "rbxassetid://10723416652",
-		["lucide-keyboard"] = "rbxassetid://10723416765",
-		["lucide-lamp"] = "rbxassetid://10723417513",
-		["lucide-lamp-ceiling"] = "rbxassetid://10723416922",
-		["lucide-lamp-desk"] = "rbxassetid://10723417016",
-		["lucide-lamp-floor"] = "rbxassetid://10723417131",
-		["lucide-lamp-wall-down"] = "rbxassetid://10723417240",
-		["lucide-lamp-wall-up"] = "rbxassetid://10723417356",
-		["lucide-landmark"] = "rbxassetid://10723417608",
-		["lucide-languages"] = "rbxassetid://10723417703",
-		["lucide-laptop"] = "rbxassetid://10723423881",
-		["lucide-laptop-2"] = "rbxassetid://10723417797",
-		["lucide-lasso"] = "rbxassetid://10723424235",
-		["lucide-lasso-select"] = "rbxassetid://10723424058",
-		["lucide-laugh"] = "rbxassetid://10723424372",
-		["lucide-layers"] = "rbxassetid://10723424505",
-		["lucide-layout"] = "rbxassetid://10723425376",
-		["lucide-layout-dashboard"] = "rbxassetid://10723424646",
-		["lucide-layout-grid"] = "rbxassetid://10723424838",
-		["lucide-layout-list"] = "rbxassetid://10723424963",
-		["lucide-layout-template"] = "rbxassetid://10723425187",
-		["lucide-leaf"] = "rbxassetid://10723425539",
-		["lucide-library"] = "rbxassetid://10723425615",
-		["lucide-life-buoy"] = "rbxassetid://10723425685",
-		["lucide-lightbulb"] = "rbxassetid://10723425852",
-		["lucide-lightbulb-off"] = "rbxassetid://10723425762",
-		["lucide-line-chart"] = "rbxassetid://10723426393",
-		["lucide-link"] = "rbxassetid://10723426722",
-		["lucide-link-2"] = "rbxassetid://10723426595",
-		["lucide-link-2-off"] = "rbxassetid://10723426513",
-		["lucide-list"] = "rbxassetid://10723433811",
-		["lucide-list-checks"] = "rbxassetid://10734884548",
-		["lucide-list-end"] = "rbxassetid://10723426886",
-		["lucide-list-minus"] = "rbxassetid://10723426986",
-		["lucide-list-music"] = "rbxassetid://10723427081",
-		["lucide-list-ordered"] = "rbxassetid://10723427199",
-		["lucide-list-plus"] = "rbxassetid://10723427334",
-		["lucide-list-start"] = "rbxassetid://10723427494",
-		["lucide-list-video"] = "rbxassetid://10723427619",
-		["lucide-list-x"] = "rbxassetid://10723433655",
-		["lucide-loader"] = "rbxassetid://10723434070",
-		["lucide-loader-2"] = "rbxassetid://10723433935",
-		["lucide-locate"] = "rbxassetid://10723434557",
-		["lucide-locate-fixed"] = "rbxassetid://10723434236",
-		["lucide-locate-off"] = "rbxassetid://10723434379",
-		["lucide-lock"] = "rbxassetid://10723434711",
-		["lucide-log-in"] = "rbxassetid://10723434830",
-		["lucide-log-out"] = "rbxassetid://10723434906",
-		["lucide-luggage"] = "rbxassetid://10723434993",
-		["lucide-magnet"] = "rbxassetid://10723435069",
-		["lucide-mail"] = "rbxassetid://10734885430",
-		["lucide-mail-check"] = "rbxassetid://10723435182",
-		["lucide-mail-minus"] = "rbxassetid://10723435261",
-		["lucide-mail-open"] = "rbxassetid://10723435342",
-		["lucide-mail-plus"] = "rbxassetid://10723435443",
-		["lucide-mail-question"] = "rbxassetid://10723435515",
-		["lucide-mail-search"] = "rbxassetid://10734884739",
-		["lucide-mail-warning"] = "rbxassetid://10734885015",
-		["lucide-mail-x"] = "rbxassetid://10734885247",
-		["lucide-mails"] = "rbxassetid://10734885614",
-		["lucide-map"] = "rbxassetid://10734886202",
-		["lucide-map-pin"] = "rbxassetid://10734886004",
-		["lucide-map-pin-off"] = "rbxassetid://10734885803",
-		["lucide-maximize"] = "rbxassetid://10734886735",
-		["lucide-maximize-2"] = "rbxassetid://10734886496",
-		["lucide-medal"] = "rbxassetid://10734887072",
-		["lucide-megaphone"] = "rbxassetid://10734887454",
-		["lucide-megaphone-off"] = "rbxassetid://10734887311",
-		["lucide-meh"] = "rbxassetid://10734887603",
-		["lucide-menu"] = "rbxassetid://10734887784",
-		["lucide-message-circle"] = "rbxassetid://10734888000",
-		["lucide-message-square"] = "rbxassetid://10734888228",
-		["lucide-mic"] = "rbxassetid://10734888864",
-		["lucide-mic-2"] = "rbxassetid://10734888430",
-		["lucide-mic-off"] = "rbxassetid://10734888646",
-		["lucide-microscope"] = "rbxassetid://10734889106",
-		["lucide-microwave"] = "rbxassetid://10734895076",
-		["lucide-milestone"] = "rbxassetid://10734895310",
-		["lucide-minimize"] = "rbxassetid://10734895698",
-		["lucide-minimize-2"] = "rbxassetid://10734895530",
-		["lucide-minus"] = "rbxassetid://10734896206",
-		["lucide-minus-circle"] = "rbxassetid://10734895856",
-		["lucide-minus-square"] = "rbxassetid://10734896029",
-		["lucide-monitor"] = "rbxassetid://10734896881",
-		["lucide-monitor-off"] = "rbxassetid://10734896360",
-		["lucide-monitor-speaker"] = "rbxassetid://10734896512",
-		["lucide-moon"] = "rbxassetid://10734897102",
-		["lucide-more-horizontal"] = "rbxassetid://10734897250",
-		["lucide-more-vertical"] = "rbxassetid://10734897387",
-		["lucide-mountain"] = "rbxassetid://10734897956",
-		["lucide-mountain-snow"] = "rbxassetid://10734897665",
-		["lucide-mouse"] = "rbxassetid://10734898592",
-		["lucide-mouse-pointer"] = "rbxassetid://10734898476",
-		["lucide-mouse-pointer-2"] = "rbxassetid://10734898194",
-		["lucide-mouse-pointer-click"] = "rbxassetid://10734898355",
-		["lucide-move"] = "rbxassetid://10734900011",
-		["lucide-move-3d"] = "rbxassetid://10734898756",
-		["lucide-move-diagonal"] = "rbxassetid://10734899164",
-		["lucide-move-diagonal-2"] = "rbxassetid://10734898934",
-		["lucide-move-horizontal"] = "rbxassetid://10734899414",
-		["lucide-move-vertical"] = "rbxassetid://10734899821",
-		["lucide-music"] = "rbxassetid://10734905958",
-		["lucide-music-2"] = "rbxassetid://10734900215",
-		["lucide-music-3"] = "rbxassetid://10734905665",
-		["lucide-music-4"] = "rbxassetid://10734905823",
-		["lucide-navigation"] = "rbxassetid://10734906744",
-		["lucide-navigation-2"] = "rbxassetid://10734906332",
-		["lucide-navigation-2-off"] = "rbxassetid://10734906144",
-		["lucide-navigation-off"] = "rbxassetid://10734906580",
-		["lucide-network"] = "rbxassetid://10734906975",
-		["lucide-newspaper"] = "rbxassetid://10734907168",
-		["lucide-octagon"] = "rbxassetid://10734907361",
-		["lucide-option"] = "rbxassetid://10734907649",
-		["lucide-outdent"] = "rbxassetid://10734907933",
-		["lucide-package"] = "rbxassetid://10734909540",
-		["lucide-package-2"] = "rbxassetid://10734908151",
-		["lucide-package-check"] = "rbxassetid://10734908384",
-		["lucide-package-minus"] = "rbxassetid://10734908626",
-		["lucide-package-open"] = "rbxassetid://10734908793",
-		["lucide-package-plus"] = "rbxassetid://10734909016",
-		["lucide-package-search"] = "rbxassetid://10734909196",
-		["lucide-package-x"] = "rbxassetid://10734909375",
-		["lucide-paint-bucket"] = "rbxassetid://10734909847",
-		["lucide-paintbrush"] = "rbxassetid://10734910187",
-		["lucide-paintbrush-2"] = "rbxassetid://10734910030",
-		["lucide-palette"] = "rbxassetid://10734910430",
-		["lucide-palmtree"] = "rbxassetid://10734910680",
-		["lucide-paperclip"] = "rbxassetid://10734910927",
-		["lucide-party-popper"] = "rbxassetid://10734918735",
-		["lucide-pause"] = "rbxassetid://10734919336",
-		["lucide-pause-circle"] = "rbxassetid://10735024209",
-		["lucide-pause-octagon"] = "rbxassetid://10734919143",
-		["lucide-pen-tool"] = "rbxassetid://10734919503",
-		["lucide-pencil"] = "rbxassetid://10734919691",
-		["lucide-percent"] = "rbxassetid://10734919919",
-		["lucide-person-standing"] = "rbxassetid://10734920149",
-		["lucide-phone"] = "rbxassetid://10734921524",
-		["lucide-phone-call"] = "rbxassetid://10734920305",
-		["lucide-phone-forwarded"] = "rbxassetid://10734920508",
-		["lucide-phone-incoming"] = "rbxassetid://10734920694",
-		["lucide-phone-missed"] = "rbxassetid://10734920845",
-		["lucide-phone-off"] = "rbxassetid://10734921077",
-		["lucide-phone-outgoing"] = "rbxassetid://10734921288",
-		["lucide-pie-chart"] = "rbxassetid://10734921727",
-		["lucide-piggy-bank"] = "rbxassetid://10734921935",
-		["lucide-pin"] = "rbxassetid://10734922324",
-		["lucide-pin-off"] = "rbxassetid://10734922180",
-		["lucide-pipette"] = "rbxassetid://10734922497",
-		["lucide-pizza"] = "rbxassetid://10734922774",
-		["lucide-plane"] = "rbxassetid://10734922971",
-		["lucide-play"] = "rbxassetid://10734923549",
-		["lucide-play-circle"] = "rbxassetid://10734923214",
-		["lucide-plus"] = "rbxassetid://10734924532",
-		["lucide-plus-circle"] = "rbxassetid://10734923868",
-		["lucide-plus-square"] = "rbxassetid://10734924219",
-		["lucide-podcast"] = "rbxassetid://10734929553",
-		["lucide-pointer"] = "rbxassetid://10734929723",
-		["lucide-pound-sterling"] = "rbxassetid://10734929981",
-		["lucide-power"] = "rbxassetid://10734930466",
-		["lucide-power-off"] = "rbxassetid://10734930257",
-		["lucide-printer"] = "rbxassetid://10734930632",
-		["lucide-puzzle"] = "rbxassetid://10734930886",
-		["lucide-quote"] = "rbxassetid://10734931234",
-		["lucide-radio"] = "rbxassetid://10734931596",
-		["lucide-radio-receiver"] = "rbxassetid://10734931402",
-		["lucide-rectangle-horizontal"] = "rbxassetid://10734931777",
-		["lucide-rectangle-vertical"] = "rbxassetid://10734932081",
-		["lucide-recycle"] = "rbxassetid://10734932295",
-		["lucide-redo"] = "rbxassetid://10734932822",
-		["lucide-redo-2"] = "rbxassetid://10734932586",
-		["lucide-refresh-ccw"] = "rbxassetid://10734933056",
-		["lucide-refresh-cw"] = "rbxassetid://10734933222",
-		["lucide-refrigerator"] = "rbxassetid://10734933465",
-		["lucide-regex"] = "rbxassetid://10734933655",
-		["lucide-repeat"] = "rbxassetid://10734933966",
-		["lucide-repeat-1"] = "rbxassetid://10734933826",
-		["lucide-reply"] = "rbxassetid://10734934252",
-		["lucide-reply-all"] = "rbxassetid://10734934132",
-		["lucide-rewind"] = "rbxassetid://10734934347",
-		["lucide-rocket"] = "rbxassetid://10734934585",
-		["lucide-rocking-chair"] = "rbxassetid://10734939942",
-		["lucide-rotate-3d"] = "rbxassetid://10734940107",
-		["lucide-rotate-ccw"] = "rbxassetid://10734940376",
-		["lucide-rotate-cw"] = "rbxassetid://10734940654",
-		["lucide-rss"] = "rbxassetid://10734940825",
-		["lucide-ruler"] = "rbxassetid://10734941018",
-		["lucide-russian-ruble"] = "rbxassetid://10734941199",
-		["lucide-sailboat"] = "rbxassetid://10734941354",
-		["lucide-save"] = "rbxassetid://10734941499",
-		["lucide-scale"] = "rbxassetid://10734941912",
-		["lucide-scale-3d"] = "rbxassetid://10734941739",
-		["lucide-scaling"] = "rbxassetid://10734942072",
-		["lucide-scan"] = "rbxassetid://10734942565",
-		["lucide-scan-face"] = "rbxassetid://10734942198",
-		["lucide-scan-line"] = "rbxassetid://10734942351",
-		["lucide-scissors"] = "rbxassetid://10734942778",
-		["lucide-screen-share"] = "rbxassetid://10734943193",
-		["lucide-screen-share-off"] = "rbxassetid://10734942967",
-		["lucide-scroll"] = "rbxassetid://10734943448",
-		["lucide-search"] = "rbxassetid://10734943674",
-		["lucide-send"] = "rbxassetid://10734943902",
-		["lucide-separator-horizontal"] = "rbxassetid://10734944115",
-		["lucide-separator-vertical"] = "rbxassetid://10734944326",
-		["lucide-server"] = "rbxassetid://10734949856",
-		["lucide-server-cog"] = "rbxassetid://10734944444",
-		["lucide-server-crash"] = "rbxassetid://10734944554",
-		["lucide-server-off"] = "rbxassetid://10734944668",
-		["lucide-settings"] = "rbxassetid://10734950309",
-		["lucide-settings-2"] = "rbxassetid://10734950020",
-		["lucide-share"] = "rbxassetid://10734950813",
-		["lucide-share-2"] = "rbxassetid://10734950553",
-		["lucide-sheet"] = "rbxassetid://10734951038",
-		["lucide-shield"] = "rbxassetid://10734951847",
-		["lucide-shield-alert"] = "rbxassetid://10734951173",
-		["lucide-shield-check"] = "rbxassetid://10734951367",
-		["lucide-shield-close"] = "rbxassetid://10734951535",
-		["lucide-shield-off"] = "rbxassetid://10734951684",
-		["lucide-shirt"] = "rbxassetid://10734952036",
-		["lucide-shopping-bag"] = "rbxassetid://10734952273",
-		["lucide-shopping-cart"] = "rbxassetid://10734952479",
-		["lucide-shovel"] = "rbxassetid://10734952773",
-		["lucide-shower-head"] = "rbxassetid://10734952942",
-		["lucide-shrink"] = "rbxassetid://10734953073",
-		["lucide-shrub"] = "rbxassetid://10734953241",
-		["lucide-shuffle"] = "rbxassetid://10734953451",
-		["lucide-sidebar"] = "rbxassetid://10734954301",
-		["lucide-sidebar-close"] = "rbxassetid://10734953715",
-		["lucide-sidebar-open"] = "rbxassetid://10734954000",
-		["lucide-sigma"] = "rbxassetid://10734954538",
-		["lucide-signal"] = "rbxassetid://10734961133",
-		["lucide-signal-high"] = "rbxassetid://10734954807",
-		["lucide-signal-low"] = "rbxassetid://10734955080",
-		["lucide-signal-medium"] = "rbxassetid://10734955336",
-		["lucide-signal-zero"] = "rbxassetid://10734960878",
-		["lucide-siren"] = "rbxassetid://10734961284",
-		["lucide-skip-back"] = "rbxassetid://10734961526",
-		["lucide-skip-forward"] = "rbxassetid://10734961809",
-		["lucide-skull"] = "rbxassetid://10734962068",
-		["lucide-slack"] = "rbxassetid://10734962339",
-		["lucide-slash"] = "rbxassetid://10734962600",
-		["lucide-slice"] = "rbxassetid://10734963024",
-		["lucide-sliders"] = "rbxassetid://10734963400",
-		["lucide-sliders-horizontal"] = "rbxassetid://10734963191",
-		["lucide-smartphone"] = "rbxassetid://10734963940",
-		["lucide-smartphone-charging"] = "rbxassetid://10734963671",
-		["lucide-smile"] = "rbxassetid://10734964441",
-		["lucide-smile-plus"] = "rbxassetid://10734964188",
-		["lucide-snowflake"] = "rbxassetid://10734964600",
-		["lucide-sofa"] = "rbxassetid://10734964852",
-		["lucide-sort-asc"] = "rbxassetid://10734965115",
-		["lucide-sort-desc"] = "rbxassetid://10734965287",
-		["lucide-speaker"] = "rbxassetid://10734965419",
-		["lucide-sprout"] = "rbxassetid://10734965572",
-		["lucide-square"] = "rbxassetid://10734965702",
-		["lucide-star"] = "rbxassetid://10734966248",
-		["lucide-star-half"] = "rbxassetid://10734965897",
-		["lucide-star-off"] = "rbxassetid://10734966097",
-		["lucide-stethoscope"] = "rbxassetid://10734966384",
-		["lucide-sticker"] = "rbxassetid://10734972234",
-		["lucide-sticky-note"] = "rbxassetid://10734972463",
-		["lucide-stop-circle"] = "rbxassetid://10734972621",
-		["lucide-stretch-horizontal"] = "rbxassetid://10734972862",
-		["lucide-stretch-vertical"] = "rbxassetid://10734973130",
-		["lucide-strikethrough"] = "rbxassetid://10734973290",
-		["lucide-subscript"] = "rbxassetid://10734973457",
-		["lucide-sun"] = "rbxassetid://10734974297",
-		["lucide-sun-dim"] = "rbxassetid://10734973645",
-		["lucide-sun-medium"] = "rbxassetid://10734973778",
-		["lucide-sun-moon"] = "rbxassetid://10734973999",
-		["lucide-sun-snow"] = "rbxassetid://10734974130",
-		["lucide-sunrise"] = "rbxassetid://10734974522",
-		["lucide-sunset"] = "rbxassetid://10734974689",
-		["lucide-superscript"] = "rbxassetid://10734974850",
-		["lucide-swiss-franc"] = "rbxassetid://10734975024",
-		["lucide-switch-camera"] = "rbxassetid://10734975214",
-		["lucide-sword"] = "rbxassetid://10734975486",
-		["lucide-swords"] = "rbxassetid://10734975692",
-		["lucide-syringe"] = "rbxassetid://10734975932",
-		["lucide-table"] = "rbxassetid://10734976230",
-		["lucide-table-2"] = "rbxassetid://10734976097",
-		["lucide-tablet"] = "rbxassetid://10734976394",
-		["lucide-tag"] = "rbxassetid://10734976528",
-		["lucide-tags"] = "rbxassetid://10734976739",
-		["lucide-target"] = "rbxassetid://10734977012",
-		["lucide-tent"] = "rbxassetid://10734981750",
-		["lucide-terminal"] = "rbxassetid://10734982144",
-		["lucide-terminal-square"] = "rbxassetid://10734981995",
-		["lucide-text-cursor"] = "rbxassetid://10734982395",
-		["lucide-text-cursor-input"] = "rbxassetid://10734982297",
-		["lucide-thermometer"] = "rbxassetid://10734983134",
-		["lucide-thermometer-snowflake"] = "rbxassetid://10734982571",
-		["lucide-thermometer-sun"] = "rbxassetid://10734982771",
-		["lucide-thumbs-down"] = "rbxassetid://10734983359",
-		["lucide-thumbs-up"] = "rbxassetid://10734983629",
-		["lucide-ticket"] = "rbxassetid://10734983868",
-		["lucide-timer"] = "rbxassetid://10734984606",
-		["lucide-timer-off"] = "rbxassetid://10734984138",
-		["lucide-timer-reset"] = "rbxassetid://10734984355",
-		["lucide-toggle-left"] = "rbxassetid://10734984834",
-		["lucide-toggle-right"] = "rbxassetid://10734985040",
-		["lucide-tornado"] = "rbxassetid://10734985247",
-		["lucide-toy-brick"] = "rbxassetid://10747361919",
-		["lucide-train"] = "rbxassetid://10747362105",
-		["lucide-trash"] = "rbxassetid://10747362393",
-		["lucide-trash-2"] = "rbxassetid://10747362241",
-		["lucide-tree-deciduous"] = "rbxassetid://10747362534",
-		["lucide-tree-pine"] = "rbxassetid://10747362748",
-		["lucide-trees"] = "rbxassetid://10747363016",
-		["lucide-trending-down"] = "rbxassetid://10747363205",
-		["lucide-trending-up"] = "rbxassetid://10747363465",
-		["lucide-triangle"] = "rbxassetid://10747363621",
-		["lucide-trophy"] = "rbxassetid://10747363809",
-		["lucide-truck"] = "rbxassetid://10747364031",
-		["lucide-tv"] = "rbxassetid://10747364593",
-		["lucide-tv-2"] = "rbxassetid://10747364302",
-		["lucide-type"] = "rbxassetid://10747364761",
-		["lucide-umbrella"] = "rbxassetid://10747364971",
-		["lucide-underline"] = "rbxassetid://10747365191",
-		["lucide-undo"] = "rbxassetid://10747365484",
-		["lucide-undo-2"] = "rbxassetid://10747365359",
-		["lucide-unlink"] = "rbxassetid://10747365771",
-		["lucide-unlink-2"] = "rbxassetid://10747397871",
-		["lucide-unlock"] = "rbxassetid://10747366027",
-		["lucide-upload"] = "rbxassetid://10747366434",
-		["lucide-upload-cloud"] = "rbxassetid://10747366266",
-		["lucide-usb"] = "rbxassetid://10747366606",
-		["lucide-user"] = "rbxassetid://10747373176",
-		["lucide-user-check"] = "rbxassetid://10747371901",
-		["lucide-user-cog"] = "rbxassetid://10747372167",
-		["lucide-user-minus"] = "rbxassetid://10747372346",
-		["lucide-user-plus"] = "rbxassetid://10747372702",
-		["lucide-user-x"] = "rbxassetid://10747372992",
-		["lucide-users"] = "rbxassetid://10747373426",
-		["lucide-utensils"] = "rbxassetid://10747373821",
-		["lucide-utensils-crossed"] = "rbxassetid://10747373629",
-		["lucide-venetian-mask"] = "rbxassetid://10747374003",
-		["lucide-verified"] = "rbxassetid://10747374131",
-		["lucide-vibrate"] = "rbxassetid://10747374489",
-		["lucide-vibrate-off"] = "rbxassetid://10747374269",
-		["lucide-video"] = "rbxassetid://10747374938",
-		["lucide-video-off"] = "rbxassetid://10747374721",
-		["lucide-view"] = "rbxassetid://10747375132",
-		["lucide-voicemail"] = "rbxassetid://10747375281",
-		["lucide-volume"] = "rbxassetid://10747376008",
-		["lucide-volume-1"] = "rbxassetid://10747375450",
-		["lucide-volume-2"] = "rbxassetid://10747375679",
-		["lucide-volume-x"] = "rbxassetid://10747375880",
-		["lucide-wallet"] = "rbxassetid://10747376205",
-		["lucide-wand"] = "rbxassetid://10747376565",
-		["lucide-wand-2"] = "rbxassetid://10747376349",
-		["lucide-watch"] = "rbxassetid://10747376722",
-		["lucide-waves"] = "rbxassetid://10747376931",
-		["lucide-webcam"] = "rbxassetid://10747381992",
-		["lucide-wifi"] = "rbxassetid://10747382504",
-		["lucide-wifi-off"] = "rbxassetid://10747382268",
-		["lucide-wind"] = "rbxassetid://10747382750",
-		["lucide-wrap-text"] = "rbxassetid://10747383065",
-		["lucide-wrench"] = "rbxassetid://10747383470",
-		["lucide-x"] = "rbxassetid://10747384394",
-		["lucide-x-circle"] = "rbxassetid://10747383819",
-		["lucide-x-octagon"] = "rbxassetid://10747384037",
-		["lucide-x-square"] = "rbxassetid://10747384217",
-		["lucide-zoom-in"] = "rbxassetid://10747384552",
-		["lucide-zoom-out"] = "rbxassetid://10747384679",
-	},
+local ICON_ALIAS = {
+	["accessibility"] = "person-wheelchair-mobility", ["alarm-check"] = "alarm-clock-check", ["alarm-minus"] = "alarm-clock-minus", ["alarm-plus"] = "alarm-clock-plus", ["album"] = "square-bookmark", ["alert-circle"] = "circle-exclamation-point",
+	["alert-octagon"] = "octagon-exclamation-point", ["alert-triangle"] = "triangle-exclamation-point", ["align-center"] = "text-align-center", ["align-justify"] = "text-align-justify", ["align-left"] = "text-align-start", ["align-right"] = "text-align-end",
+	["angry"] = "face-angry", ["annoyed"] = "face-expressionless", ["archive-restore"] = "archive-arrow-up", ["arrow-down-circle"] = "circle-arrow-down", ["arrow-left-circle"] = "circle-arrow-left", ["arrow-right-circle"] = "circle-arrow-right",
+	["arrow-up-circle"] = "circle-arrow-up", ["bar-chart"] = "chart-no-axes-column-increasing", ["bar-chart-2"] = "chart-no-axes-column", ["bar-chart-3"] = "chart-column", ["bar-chart-4"] = "chart-column-increasing", ["bar-chart-horizontal"] = "chart-bar",
+	["barbell"] = "dumbbell", ["bike"] = "person-cycling", ["bold"] = "letter-b", ["boots"] = "boot", ["box-select"] = "square-dashed", ["building-2"] = "building-complex",
+	["cash"] = "banknote", ["charge"] = "zap", ["check-circle"] = "circle-check-big", ["check-circle-2"] = "circle-check", ["check-square"] = "square-check-big", ["chrome"] = "globe",
+	["circle-slashed"] = "circle-slash-2", ["clipboard-edit"] = "clipboard-pen", ["clipboard-signature"] = "clipboard-pen-line", ["clock-4"] = "clock", ["code-2"] = "code-xml", ["codepen"] = "code",
+	["codesandbox"] = "box", ["columns"] = "columns-2", ["connection"] = "unplug", ["copyright"] = "circle-letter-c", ["curly-braces"] = "braces", ["dagger"] = "knife",
+	["divide-circle"] = "circle-divide", ["divide-square"] = "square-divide", ["download-cloud"] = "cloud-download", ["edit"] = "square-pen", ["edit-2"] = "pen", ["edit-3"] = "pen-line",
+	["electricity"] = "zap", ["electricity-off"] = "zap-off", ["figma"] = "pen-tool", ["file-audio"] = "file-headphone", ["file-audio-2"] = "file-headphone", ["file-badge-2"] = "file-badge",
+	["file-bar-chart"] = "file-chart-column-increasing", ["file-bar-chart-2"] = "file-chart-column", ["file-check-2"] = "file-check-corner", ["file-cog-2"] = "file-cog", ["file-edit"] = "file-pen", ["file-json"] = "file-braces",
+	["file-json-2"] = "file-braces-corner", ["file-key-2"] = "file-key", ["file-line-chart"] = "file-chart-line", ["file-lock-2"] = "file-lock", ["file-minus-2"] = "file-minus-corner", ["file-pie-chart"] = "file-chart-pie",
+	["file-plus-2"] = "file-plus-corner", ["file-question"] = "file-question-mark", ["file-search-2"] = "file-search-corner", ["file-signature"] = "file-pen-line", ["file-type-2"] = "file-type-corner", ["file-video"] = "file-play",
+	["file-video-2"] = "file-video-camera", ["file-volume-2"] = "file-signal", ["file-warning"] = "file-exclamation-point", ["file-x-2"] = "file-x-corner", ["filter"] = "funnel", ["fingerprint"] = "fingerprint-pattern",
+	["flip-horizontal"] = "square-axis-dashed-vertical", ["flip-horizontal-2"] = "carets-to-axis-dashed-horizontal", ["flip-vertical"] = "square-axis-dashed-horizontal", ["flip-vertical-2"] = "carets-to-axis-dashed-vertical", ["folder-cog-2"] = "folder-cog", ["folder-edit"] = "folder-pen",
+	["form-input"] = "rectangle-ellipsis", ["framer"] = "frame", ["friends"] = "users", ["frown"] = "face-slightly-frowning", ["function-square"] = "square-function", ["gift-card"] = "gift",
+	["git-commit"] = "git-commit-horizontal", ["glass"] = "glass-water", ["glass-2"] = "glass-water", ["globe-2"] = "earth", ["grab"] = "hand-grab", ["grid"] = "grid-3x3",
+	["gun"] = "pistol", ["handgun"] = "pistol", ["help-circle"] = "circle-question-mark", ["history"] = "rotate-ccw-clock", ["home"] = "house", ["ice-cream"] = "ice-cream-cone",
+	["indent"] = "list-indent-increase", ["inspect"] = "square-mouse-pointer", ["killer"] = "skull", ["laptop-2"] = "laptop-minimal", ["laugh"] = "face-grinning", ["layout"] = "panels-top-left",
+	["line-chart"] = "chart-line", ["link-2"] = "link-horizontal", ["link-2-off"] = "link-horizontal-off", ["loader-2"] = "loader-circle", ["luck"] = "clover", ["mail-question"] = "mail-question-mark",
+	["mail-warning"] = "mail-exclamation-point", ["meh"] = "face-neutral", ["mic-2"] = "mic-vocal", ["minus-circle"] = "circle-minus", ["minus-square"] = "square-minus", ["moon-cloud"] = "cloud-moon",
+	["more-horizontal"] = "ellipsis", ["more-vertical"] = "ellipsis-vertical", ["muscle"] = "biceps-flexed", ["music"] = "eighth-notes", ["music-2"] = "eighth-note", ["music-3"] = "half-note",
+	["music-4"] = "sixteenth-notes", ["navigation-2"] = "navigation-vertical", ["navigation-2-off"] = "navigation-vertical-off", ["outdent"] = "list-indent-decrease", ["paintbrush-2"] = "paintbrush-vertical", ["palmtree"] = "tree-palm",
+	["pause-circle"] = "circle-pause", ["pause-octagon"] = "octagon-pause", ["paw"] = "paw-print", ["person-standing"] = "person-arms-spread", ["pie-chart"] = "chart-pie", ["play-circle"] = "circle-play",
+	["plus-circle"] = "circle-plus", ["plus-square"] = "square-plus", ["podcast"] = "mic-signal", ["potion-green"] = "flask-conical", ["rod"] = "fishing-rod", ["shield-alert"] = "shield-exclamation-point",
+	["shield-close"] = "shield-x", ["sidebar"] = "panel-left", ["sidebar-close"] = "panel-left-close", ["sidebar-open"] = "panel-left-open", ["slack"] = "hash", ["sliders"] = "sliders-vertical",
+	["smile"] = "face-slightly-smiling", ["smile-plus"] = "face-slightly-smiling-plus", ["sort-asc"] = "arrow-up-narrow-wide", ["sort-desc"] = "arrow-down-wide-narrow", ["speed"] = "gauge", ["stop-circle"] = "circle-stop",
+	["terminal-square"] = "square-terminal", ["train"] = "tram-front", ["trash-2"] = "trash", ["tv-2"] = "tv-minimal", ["unlink"] = "link-broken", ["unlink-2"] = "link-horizontal-broken",
+	["unlock"] = "lock-open", ["upload-cloud"] = "cloud-upload", ["verified"] = "badge-check", ["wand-2"] = "wand-sparkles", ["waves"] = "waves-horizontal", ["wrap-text"] = "text-wrap",
+	["x-circle"] = "circle-x", ["x-octagon"] = "octagon-x", ["x-square"] = "square-x",
 }
 
-end)()
-local IconAssets = IconLib.assets
-local IconQueue, IconQueued, IconPre = {}, {}, {}
-local function QueueIcon(id)
-	if IconPre[id] or IconQueued[id] then return end
-	IconQueued[id] = true
-	IconQueue[#IconQueue + 1] = id
-	if #IconQueue == 1 then
-		task.defer(function()
-			local batch = IconQueue
-			IconQueue = {}
-			pcall(function() game:GetService("ContentProvider"):PreloadAsync(batch) end)
-			for _, v in ipairs(batch) do IconPre[v] = true IconQueued[v] = nil end
-		end)
-	end
+local ICON_COLOR = {
+	["boots"] = true, ["cash"] = true, ["check"] = true, ["clover"] = true, ["egg"] = true, ["friends"] = true,
+	["golden-egg"] = "only", ["hourglass"] = true, ["moon"] = true, ["moon-cloud"] = true, ["paw"] = true, ["potion-green"] = true,
+	["rainbow-egg"] = "only", ["speed"] = true, ["star"] = true, ["trophy"] = true,
+}
+
+
+MX.IconUrl = "https://raw.githubusercontent.com/yuewny/v3/main/icons/"
+
+local function IconKey(name)
+	local prefix, rest = name:match("^(%a+):(.+)$")
+	if prefix == "color" or prefix == "mono" then return prefix, rest end
+	return nil, name
 end
+
+function MX:HasColorIcon(name)
+	return type(name) == "string" and ICON_COLOR[name] ~= nil
+end
+
+function MX:ArtName(name)
+	if type(name) == "string" and not name:find(":") and self:HasColorIcon(name) then return "color:" .. name end
+	return name
+end
+
 function MX:GetIcon(name)
 	if type(name) == "number" then return "rbxassetid://" .. name end
 	if type(name) ~= "string" then return nil end
-	local v = MX.Icons[name]
-	if v then return type(v) == "number" and ("rbxassetid://" .. v) or v end
-	local id = IconAssets["lucide-" .. name] or IconAssets[name]
-	if id then QueueIcon(id) end
-	return id
+	local custom = MX.Icons[name]
+	if custom then return type(custom) == "number" and ("rbxassetid://" .. custom) or custom end
+	local style, key = IconKey(name)
+	if style == "color" then
+		if not ICON_COLOR[key] then return nil end
+	elseif not style and ICON_COLOR[key] and not ICON_ALIAS[key] then
+		style = ICON_COLOR[key] == "only" and "color" or "mono"
+	end
+	if style ~= "color" then key = ICON_ALIAS[key] or key end
+	if not key:match("^[a-z0-9%-]+$") then return nil end
+	return MX.IconUrl .. (style or "mono") .. "/" .. key .. ".png"
 end
+
 local Glyphs = {
 	["check-circle"] = "✔", ["x-circle"] = "✖", ["chevron-down"] = "▾", ["chevron-right"] = "›", ["chevron-up"] = "▴",
 	home = "⌂", star = "★", settings = "⚙", user = "☺", users = "☺", eye = "◉", ["eye-off"] = "◎", crosshair = "⊕", target = "◎",
@@ -1373,7 +591,28 @@ local Glyphs = {
 	fingerprint = "◉", type = "T", ["move-horizontal"] = "↔", message = "✉", ["message-square"] = "✉", menu = "☰", mx = "MX",
 }
 
-local ImgCache, ImgN = {}, 0
+local ImgCache, ImgPending = {}, {}
+
+local function CachePath(url)
+	local hash = 5381
+	for i = 1, #url do hash = (hash * 33 + url:byte(i)) % 2147483647 end
+	return MX.ConfigFolder .. "/cache/" .. hash .. "_" .. #url .. ".png"
+end
+
+local function FetchImage(url)
+	local path = CachePath(url)
+	local stored = url:sub(1, #MX.IconUrl) == MX.IconUrl and type(isfile) == "function" and isfile(path)
+	if not stored then
+		local ok, data = pcall(function() return game:HttpGet(url) end)
+		if not ok or type(data) ~= "string" then return nil end
+		if data:sub(2, 4) ~= "PNG" and data:sub(1, 2) ~= "\255\216" then return nil end
+		EnsureFolder(MX.ConfigFolder .. "/cache")
+		if not pcall(writefile, path, data) then return nil end
+	end
+	local ok, asset = pcall(getcustomasset, path)
+	return ok and asset or nil
+end
+
 function MX:ResolveImage(src)
 	if typeof(src) == "Instance" then
 		if src:IsA("Decal") or src:IsA("Texture") then return src.Texture end
@@ -1425,19 +664,13 @@ function MX:ResolveImage(src)
 	if type(src) ~= "string" then return nil end
 	if src:match("^%d+$") then return "rbxassetid://" .. src end
 	if not src:find("^https?://") then return src end
+	while ImgPending[src] do task.wait(0.05) end
 	if ImgCache[src] then return ImgCache[src] end
 	if not (FS.ok() and getcustomasset) then return nil end
-	local ok, data = pcall(function() return game:HttpGet(src) end)
-	if not ok or not data or #data < 16 then return nil end
-	EnsureFolder(MX.ConfigFolder)
-	EnsureFolder(MX.ConfigFolder .. "/cache")
-	ImgN += 1
-	local path = MX.ConfigFolder .. "/cache/" .. HttpService:GenerateGUID(false):sub(1, 8) .. ImgN .. ".png"
-	local w = pcall(writefile, path, data)
-	if not w then return nil end
-	local ok2, asset = pcall(getcustomasset, path)
-	if ok2 then ImgCache[src] = asset return asset end
-	return nil
+	ImgPending[src] = true
+	ImgCache[src] = FetchImage(src)
+	ImgPending[src] = nil
+	return ImgCache[src]
 end
 
 local ImgTicket = setmetatable({}, { __mode = "k" })
@@ -1489,11 +722,13 @@ local function RenderModel(label, source)
 	view.CurrentCamera = camera
 end
 
-function MX:SetImage(label, src)
+function MX:SetImage(label, src, onFail)
 	local ticket = (ImgTicket[label] or 0) + 1
 	ImgTicket[label] = ticket
 	local old = label:FindFirstChild("_view")
 	if old then old:Destroy() end
+	local glyph = label:FindFirstChild("_glyph")
+	if glyph then glyph:Destroy() end
 	label.Image = ""
 	label.ImageRectOffset = Vector2.zero
 	label.ImageRectSize = Vector2.zero
@@ -1511,9 +746,18 @@ function MX:SetImage(label, src)
 		end
 		return
 	end
+	if ImgCache[src] then
+		label.Image = ImgCache[src]
+		return
+	end
 	task.spawn(function()
 		local id = MX:ResolveImage(src)
-		if id and ImgTicket[label] == ticket and label.Parent then label.Image = id end
+		if ImgTicket[label] ~= ticket or not label.Parent then return end
+		if id then
+			label.Image = id
+		elseif onFail then
+			onFail()
+		end
 	end)
 end
 
@@ -1537,15 +781,22 @@ local function MakeIcon(parent, icon, size, tok)
 	local props = { Size = UDim2.fromOffset(size, size) }
 	local named = type(icon) == "string" and not icon:match("^%d+$") and not icon:find("^rbx") and not icon:find("^https?://")
 	if not named then return Picture(parent, icon, props) end
+	local plain = icon:match("^%a+:(.+)$") or icon
+	local glyph = Glyphs[plain] or plain:sub(1, 1):upper()
 	local id = MX:GetIcon(icon)
-	if id then
-		local img = Picture(parent, id, props)
+	if not id then
+		return Lbl(parent, { Text = glyph, Size = props.Size, TextSize = size - 3, TextXAlignment = CENTER, Font = FONT.Bold }, tok == nil and "Sub" or tok)
+	end
+	local colorful = id:sub(1, #MX.IconUrl + 6) == MX.IconUrl .. "color/"
+	local img = Picture(parent, nil, props)
+	if not colorful then
 		if tok ~= false then Bind(img, { ImageColor3 = tok or "Sub" }) end
 		Tinted[img] = true
-		return img
 	end
-	if tok == nil then tok = "Sub" end
-	return Lbl(parent, { Text = Glyphs[icon] or icon:sub(1, 1):upper(), Size = props.Size, TextSize = size - 3, TextXAlignment = CENTER, Font = FONT.Bold }, tok)
+	MX:SetImage(img, id, function()
+		Lbl(img, { Name = "_glyph", Text = glyph, Size = UDim2.fromScale(1, 1), TextSize = size - 3, TextXAlignment = CENTER, Font = FONT.Bold }, (not colorful and tok) or "Sub")
+	end)
+	return img
 end
 
 MX.RarityColors = {
@@ -1589,7 +840,7 @@ local function MakeBadge(parent, badge, order)
 end
 
 MX.Icons.mx = MX.LogoId
-QueueIcon("rbxassetid://" .. MX.LogoId)
+task.spawn(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync({ "rbxassetid://" .. MX.LogoId }) end) end)
 local function MXLogo(parent, size)
 	local holder = New("Frame", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromOffset(size, size) }, parent)
 	local img = New("ImageLabel", { BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), Image = "rbxassetid://" .. MX.LogoId, ScaleType = Enum.ScaleType.Fit }, holder)
@@ -2891,7 +2142,6 @@ local function Finish(self, o, obj, row)
 	Lockable(obj, row, o)
 	Flagged(o, obj)
 	self:_Reg(o.Title or o.Name, row)
-	MX._Depend(row, o)
 	obj.Row = row
 	if obj.Type == "Toggle" then MX:_Feature(self, o, obj) end
 	return obj
@@ -2908,7 +2158,6 @@ function Container:AddParagraph(o)
 		if content then TrSet(ce, tostring(content)) end
 	end
 	self:_Reg(o.Title, row)
-	MX._Depend(row, o)
 	return obj
 end
 
@@ -2924,7 +2173,6 @@ function Container:AddCopyField(o)
 		MX:Notify({ Type = ok and "Success" or "Warning", Title = ok and "Copied" or "Not Supported", Content = ok and tostring(o.Value) or "Your executor has no clipboard.", Duration = 2 })
 	end)
 	self:_Reg(o.Title, row)
-	MX._Depend(row, o)
 	local obj = {}
 	function obj:SetVisible(v) row.Visible = v end
 	return obj
@@ -3034,7 +2282,6 @@ function Container:AddButton(o, cb)
 	if o.Loading then obj:SetLoading(true) end
 	Lockable(obj, row, o)
 	self:_Reg(o.Title, row)
-	MX._Depend(row, o)
 	obj.Row = row
 	obj.Pill = pill
 	obj.Fire = fire
@@ -3321,7 +2568,6 @@ function Container:AddColorPicker(o)
 	Lockable(cp, row, o)
 	cp.Row = row
 	self:_Reg(o.Title, row)
-	MX._Depend(row, o)
 	return cp
 end
 
@@ -3398,7 +2644,6 @@ function Container:AddToggle(o, def, cb)
 		if o.Flag then MX.Flags[o.Flag] = v end
 		if not silent and cb then MX._Run(cb, v) end
 		MX:_KeyListRefresh()
-		if MX._DepTick then MX._DepTick() end
 	end
 	function obj:Serialize() return self.Value end
 	function obj:Deserialize(v) self:Set(v and true or false) end
@@ -3506,21 +2751,11 @@ function Container:AddSlider(o)
 	local min, max = o.Min or 0, o.Max or 100
 	local inc = o.Increment or 1
 	local row = Stacked(self, o)
-	local inline = not o.Toggle and (o.Description == nil or o.Description == "")
+	local inline = o.Description == nil or o.Description == ""
 	local top = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, inline and (Touch and 30 or 24) or TS(14) + 4), LayoutOrder = 1 }, row)
 	local left = New("Frame", { BackgroundTransparency = 1, Size = inline and UDim2.new(0.42, -6, 1, 0) or UDim2.new(1, -86, 1, 0), ClipsDescendants = true }, top)
 	List(left, 6, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
-	local obj = { Type = "Slider", Value = math.clamp(Snap(o.Default or min, inc, min), min, max), ToggleValue = o.ToggleDefault or false }
-	local swTrack, swKnob
-	if o.Toggle then
-		swTrack = Box(left, { Size = UDim2.fromOffset(28, 16), LayoutOrder = 0 }, nil, 8)
-		swTrack.BackgroundTransparency = 0
-		swKnob = New("Frame", { Size = UDim2.fromOffset(10, 10), Position = UDim2.new(0, 3, 0.5, -5), BackgroundColor3 = C3(255, 255, 255), BorderSizePixel = 0 }, swTrack)
-		New("UICorner", { CornerRadius = UDim.new(1, 0) }, swKnob)
-		New("UIStroke", { Thickness = 1, Color = C3(0, 0, 0), Transparency = 0.6 }, swKnob)
-		local sh = Hit(swTrack, 4)
-		Tap(sh, function() if not obj.Locked then obj:SetToggle(not obj.ToggleValue) end end)
-	end
+	local obj = { Type = "Slider", Value = math.clamp(Snap(o.Default or min, inc, min), min, max) }
 	Lbl(left, { Text = tostring(o.Title or o.Name or ""), AutomaticSize = AX, Size = UDim2.new(0, 0, 1, 0), LayoutOrder = 1, Tr = true })
 	if o.Badge then MakeBadge(left, o.Badge, 2) end
 	if IsPremium(o) then MakeBadge(left, "PREMIUM", 3) end
@@ -3538,19 +2773,12 @@ function Container:AddSlider(o)
 	end
 	local knob = Knob(track)
 	local function pct() return (obj.Value - min) / math.max(max - min, 1e-9) end
-	local function paintToggle(instant)
-		if not swTrack then return end
-		local col = obj.ToggleValue and Theme.Accent or Theme.Off
-		local p = obj.ToggleValue and UDim2.new(1, -13, 0.5, -5) or UDim2.new(0, 3, 0.5, -5)
-		if instant then swTrack.BackgroundColor3 = col swKnob.Position = p else Tween(swTrack, { BackgroundColor3 = col }, 0.15) Tween(swKnob, { Position = p }, 0.15) end
-	end
 	local function paint()
 		local p = pct()
 		fill.Size = UDim2.new(p, 0, 1, 0)
 		knob.Position = UDim2.new(p, 0, 0.5, 0)
 		if not vb:IsFocused() then vb.Text = (obj.Value == 0 and o.ZeroText ~= false) and MX:T(o.ZeroText or "Off") or (Fmt(obj.Value, inc) .. (o.Suffix or "")) end
 	end
-	Watch(row, function() paintToggle(true) end)
 	function obj:Get() return self.Value end
 	function obj:Set(v, silent)
 		v = math.clamp(Snap(tonumber(v) or self.Value, inc, min), min, max)
@@ -3560,13 +2788,6 @@ function Container:AddSlider(o)
 		if o.Flag then MX.Flags[o.Flag] = v end
 		if changed and not silent and o.Callback then MX._Run(o.Callback, v) end
 	end
-	function obj:SetToggle(v, silent)
-		self.ToggleValue = v and true or false
-		paintToggle(false)
-		if o.ToggleFlag then MX.Flags[o.ToggleFlag] = self.ToggleValue end
-		if not silent and o.ToggleCallback then MX._Run(o.ToggleCallback, self.ToggleValue) end
-	end
-	function obj:GetToggle() return self.ToggleValue end
 	function obj:Serialize() return self.Value end
 	function obj:Deserialize(v) self:Set(v, false) end
 	local fine, startVal, startX, touchOff = nil, nil, nil, 0
@@ -3652,16 +2873,7 @@ function Container:AddSlider(o)
 		if n then obj:Set(n) end
 		paint()
 	end)
-	if o.ToggleFlag then
-		MX.Flags[o.ToggleFlag] = obj.ToggleValue
-		MX.Options[o.ToggleFlag] = {
-			Get = function() return obj.ToggleValue end,
-			Serialize = function() return obj.ToggleValue end,
-			Deserialize = function(_, v) obj:SetToggle(v and true or false) end,
-		}
-	end
 	paint()
-	paintToggle(true)
 	return Finish(self, o, obj, row)
 end
 
@@ -4092,54 +3304,6 @@ local function OpenDrawer(anchor, cfg)
 	})
 end
 
-local function OpenChecks(anchor, cfg)
-	local frame = NewPopupFrame(172)
-	Pad(frame, 6, 6, 6, 6)
-	List(frame, 2)
-	local marks, status, total = {}, nil, #cfg.Values
-	local function repaint()
-		local picked = 0
-		for key, mark in pairs(marks) do
-			local on = cfg.IsSel(key)
-			if on then picked += 1 end
-			mark.box.BackgroundTransparency = on and 0 or 1
-			mark.check.Visible = on
-		end
-		status.Text = picked == total and MX:T("All picked") or (picked .. " " .. MX:T("selected"))
-	end
-	for i, value in ipairs(cfg.Values) do
-		local opt = Option(value)
-		local line = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), LayoutOrder = i }, frame)
-		local box = Box(line, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 2, 0.5, 0), Size = UDim2.fromOffset(16, 16) }, "Accent", 4, "Border")
-		local check = MakeIcon(box, "check", 11, "OnAccent")
-		check.AnchorPoint = Vector2.new(0.5, 0.5)
-		check.Position = UDim2.fromScale(0.5, 0.5)
-		Lbl(line, { Text = opt.Name, Position = UDim2.fromOffset(26, 0), Size = UDim2.new(1, -28, 1, 0), TextSize = 12, Tr = true })
-		marks[opt.Key] = { box = box, check = check }
-		Tap(Hit(line, 3), function()
-			cfg.OnPick(opt.Key)
-			repaint()
-		end)
-	end
-	local foot = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), LayoutOrder = total + 1 }, frame)
-	status = Lbl(foot, { Position = UDim2.fromOffset(2, 0), Size = UDim2.new(1, -96, 1, 0), TextSize = 10, TextTruncate = Enum.TextTruncate.AtEnd }, "Sub")
-	for i, def in ipairs({ { "All", true }, { "Clear", false } }) do
-		local b, _, hit = SegmentButton(foot, def[1], i, UDim2.fromOffset(44, 22))
-		b.AnchorPoint = Vector2.new(1, 0.5)
-		b.Position = UDim2.new(1, i == 1 and -48 or 0, 0.5, 0)
-		Tap(hit, function()
-			local keys = {}
-			if def[2] then
-				for n, value in ipairs(cfg.Values) do keys[n] = Option(value).Key end
-			end
-			cfg.OnSet(keys)
-			repaint()
-		end)
-	end
-	repaint()
-	MX:ShowPopup(frame, anchor, { Destroy = true })
-end
-
 local function BuildDropdown(self, o, multi)
 	local row, ctl, info = MakeRow(self, o, 150)
 	Titles(info, o)
@@ -4216,7 +3380,7 @@ local function BuildDropdown(self, o, multi)
 	end
 	local function open()
 		if obj.Locked then return end
-		local show = o.Popup and OpenChecks or OpenDrawer
+		local show = OpenDrawer
 		show(field, {
 			Title = tostring(o.Title or o.Name or "Select"), Values = obj.Values, Multi = multi, Arrow = arrow, Defaults = defaults,
 			IsSel = function(key)
@@ -4384,7 +3548,6 @@ function Container:AddProgress(o)
 	fill.Size = UDim2.new((obj.Value - min) / math.max(max - min, 1e-9), 0, 1, 0)
 	self:_Reg(o.Title, row)
 	if o.Flag then MX.Options[o.Flag] = obj MX.Flags[o.Flag] = obj.Value end
-	MX._Depend(row, o)
 	return obj
 end
 
@@ -4422,7 +3585,6 @@ function Container:AddImage(o)
 		Tap(hit, function() MX._Run(o.Callback) end)
 	end
 	self:_Reg(o.Title, card)
-	MX._Depend(card, o)
 	return obj
 end
 
@@ -4681,19 +3843,19 @@ local function NewSection(parent, base, o)
 	local title = tostring(o.Title or o.Name or "")
 	local headless = o.NoHeader or title == ""
 	if o.Collapsible == nil and not headless then o.Collapsible = true end
-	local card = Box(parent, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = base.order or 0, ClipsDescendants = true }, "Card", 10, "Border")
-	GlassOn(card, 0.45)
+	local card = Box(parent, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = base.order or 0, ClipsDescendants = not o.Plain }, not o.Plain and "Card" or nil, 10, not o.Plain and "Border" or nil)
+	if not o.Plain then GlassOn(card, 0.45) end
 	List(card, 0)
-	local sec = setmetatable({ Frame = card, Win = base.Win, Owner = base.Owner, NoIndex = base.NoIndex, SecTitle = title, Up = base.Up, Collapsed = false, ToggleValue = o.Default and true or false }, SectionMT)
+	local sec = setmetatable({ Frame = card, Win = base.Win, Owner = base.Owner, NoIndex = base.NoIndex, SecTitle = title, Up = base.Up, Collapsed = false }, SectionMT)
 	sec.SecObj = sec
 	sec.Reveal = function() if sec.Collapsed then sec:SetCollapsed(false) end end
 	local HH = Touch and 38 or 32
-	local header = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, headless and 6 or HH), LayoutOrder = 0 }, card)
+	local header = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, headless and (o.Plain and 0 or 6) or HH), LayoutOrder = 0 }, card)
 	local body = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = 1 }, card)
-	Pad(body, 0, 6, 6, 6)
-	List(body, 2)
+	if not o.Plain then Pad(body, 0, 6, 6, 6) end
+	List(body, o.Plain and 8 or 2)
 	sec.Content = body
-	local arrow, swTrack, swKnob
+	local arrow
 	if not headless then
 		local left = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -60, 1, 0), Position = UDim2.new(0, 10, 0, 0) }, header)
 		List(left, 8, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
@@ -4722,38 +3884,7 @@ local function NewSection(parent, base, o)
 			cbHit.Size = UDim2.fromOffset(38, HH)
 			Tap(cbHit, flip)
 		end
-		if o.Toggle then
-			swTrack = Box(right, { Size = UDim2.fromOffset(34, 18), LayoutOrder = 1, BackgroundTransparency = 0 }, nil, 9)
-			swKnob = New("Frame", { Size = UDim2.fromOffset(12, 12), Position = UDim2.new(0, 3, 0.5, -6), BackgroundColor3 = C3(255, 255, 255), BorderSizePixel = 0 }, swTrack)
-			New("UICorner", { CornerRadius = UDim.new(1, 0) }, swKnob)
-			New("UIStroke", { Thickness = 1, Color = C3(0, 0, 0), Transparency = 0.6 }, swKnob)
-			local sh = Hit(swTrack, 5)
-			Tap(sh, function() sec:SetToggle(not sec.ToggleValue) end)
-		end
 	end
-	local dim
-	if o.Toggle and o.Dim then
-		dim = Box(header, { Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 4000), ZIndex = 6, Active = true, Visible = false, BackgroundTransparency = 0.5 }, "Card")
-	end
-	local function paintToggle(instant)
-		if not swTrack then return end
-		local on = sec.ToggleValue
-		local col = on and Theme.Accent or Theme.Off
-		local p = on and UDim2.new(1, -15, 0.5, -6) or UDim2.new(0, 3, 0.5, -6)
-		if instant then swTrack.BackgroundColor3 = col swKnob.Position = p else Tween(swTrack, { BackgroundColor3 = col }, 0.15) Tween(swKnob, { Position = p }, 0.15) end
-		if dim then dim.Visible = not on end
-	end
-	if swTrack then Watch(swTrack, function() paintToggle(true) end) end
-	function sec:SetToggle(v, silent)
-		self.ToggleValue = v and true or false
-		paintToggle(false)
-		if o.Flag then MX.Flags[o.Flag] = self.ToggleValue end
-		if not silent and o.Callback then MX._Run(o.Callback, self.ToggleValue) end
-	end
-	function sec:Get() return self.ToggleValue end
-	function sec:Set(v, silent) self:SetToggle(v, silent) end
-	function sec:Serialize() return self.ToggleValue end
-	function sec:Deserialize(v) self:SetToggle(v and true or false) end
 	function sec:SetCollapsed(v)
 		v = v and true or false
 		if self.Collapsed == v and self._ct then return end
@@ -4818,11 +3949,6 @@ local function NewSection(parent, base, o)
 		}
 		if o.Collapsed then sec:SetCollapsed(true) end
 	end
-	if o.Toggle and o.Flag then
-		MX.Options[o.Flag] = sec
-		MX.Flags[o.Flag] = sec.ToggleValue
-	end
-	paintToggle(true)
 	return sec
 end
 
@@ -4851,7 +3977,7 @@ local function InitPage(obj, win, name)
 	Bind(sc, { ScrollBarImageColor3 = "Sub" })
 	local holder = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY }, sc)
 	List(holder, 8)
-	Pad(holder, 8, 8, 10, 8)
+	Pad(holder, 3, 8, 10, 8)
 	obj.Frame, obj.Holder = sc, holder
 	obj.Stash = New("Frame", { Visible = false, Size = UDim2.new(), BackgroundTransparency = 1 }, sc)
 	obj.Items, obj.Bands = {}, {}
@@ -5047,7 +4173,7 @@ end
 
 function Tab:_BuildSubBar()
 	local win = self.Win
-	local bar = New("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(12, 46), Size = UDim2.new(1, -20, 0, 34), CanvasSize = UDim2.new(), AutomaticCanvasSize = AX, ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.X, Visible = win.Selected == self }, win.TitleBar)
+	local bar = New("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(12, 38), Size = UDim2.new(1, -20, 0, 34), CanvasSize = UDim2.new(), AutomaticCanvasSize = AX, ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.X, Visible = win.Selected == self }, win.TitleBar)
 	Pad(bar, 2, 2, 2, 2)
 	List(bar, 8, Enum.FillDirection.Horizontal)
 	self.SubBar = bar
@@ -5194,7 +4320,7 @@ function Window:_ShowTab(tab)
 end
 
 function Window:_PlaceHost()
-	local top = self.Selected and self.Selected.SubBar and 84 or 44
+	local top = self.Selected and self.Selected.SubBar and 70 or 34
 	self.PageHost.Position = UDim2.fromOffset(0, top)
 	self.PageHost.Size = UDim2.new(1, 0, 1, -top)
 end
@@ -5255,7 +4381,7 @@ function Window:_FitSearch()
 	local w = self.W or self.BaseW
 	local base = w >= 640 and self.SearchWidth or (w >= 480 and 110 or 76)
 	local used = (self.HeaderLeft.AbsoluteSize.X + self.HeaderRight.AbsoluteSize.X - self.SearchWrap.AbsoluteSize.X) / MX.Scale
-	self.SearchWrap.Size = UDim2.new(0, math.min(base, math.max(w - used - 28, 60)), 0, Touch and 32 or 30)
+	self.SearchWrap.Size = UDim2.new(0, math.min(base, math.max(w - used - 28, 60)), 0, 28)
 end
 
 function Window:_Clamp()
@@ -5273,11 +4399,10 @@ function Window:_Fit()
 	local cam = workspace.CurrentCamera
 	if (vp.X < 80 or vp.Y < 80) and cam then vp = cam.ViewportSize end
 	self.VP = vp
-	local top = TopInset()
 	local s = MX.UserScale
 	if Touch then s = s * (vp.Y < 460 and 0.76 or 0.9) end
 	MX:_ApplyScale(s)
-	local maxW, maxH = (vp.X - 8) / s, (vp.Y - top - 6) / s
+	local maxW, maxH = (vp.X - 8) / s, (vp.Y - 8) / s
 	local w = math.max(math.min(self.MinW, maxW), math.min(self.BaseW, maxW))
 	local h = math.max(math.min(self.MinH, maxH), math.min(self.BaseH, maxH))
 	self.W, self.H = w, h
@@ -5787,10 +4912,10 @@ function MX:CreateWindow(o)
 	local win = setmetatable({ Tabs = {}, Pages = {}, Index = {}, Cats = {}, Open = true, Cols = 2, ClosedByUser = false }, WindowMT)
 	table.insert(MX.Windows, win)
 	MX.Window = win
-	win.BaseW = (o.Size and o.Size.X) or 720
-	win.BaseH = (o.Size and o.Size.Y) or 460
+	win.BaseW = (o.Size and o.Size.X) or 724
+	win.BaseH = (o.Size and o.Size.Y) or 412
 	win.DefaultW, win.DefaultH = win.BaseW, win.BaseH
-	win.WatermarkDefault = o.Watermark ~= false
+	win.WatermarkDefault = o.Watermark == true
 	if o.AutoExecute then MX.LoaderCode = o.AutoExecute end
 	win.MinW = (o.MinSize and o.MinSize.X) or 300
 	win.MinH = (o.MinSize and o.MinSize.Y) or 240
@@ -5800,13 +4925,13 @@ function MX:CreateWindow(o)
 	win.AutoCollapse = o.Collapsed == nil
 	win.SearchWidth = o.SearchWidth or 150
 	win.TitleText = o.Title or "MX HUB"
-	win.HH = Touch and 52 or 50
+	win.HH = 40
 	win.FH = o.Footer ~= false and 22 or 0
 	if o.Theme and MX.Themes[o.Theme] then MX:SetTheme(o.Theme, true) end
 	if o.Glass ~= false then MX:SetGlass(true) end
 	if o.ToggleKeys then MX:_SetMenuKeys(o.ToggleKeys) elseif o.ToggleKey then MX:_SetMenuKeys({ Enum.KeyCode.Insert, o.ToggleKey }) end
 
-	local main = Box(WinLayer, { Name = "Main", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, TopInset() / 2), Size = UDim2.fromOffset(win.BaseW, win.BaseH), ClipsDescendants = true }, "Window", 10, "Border")
+	local main = Box(WinLayer, { Name = "Main", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(win.BaseW, win.BaseH), ClipsDescendants = true }, "Window", 10, "Border")
 	GlassOn(main, 0.2)
 	win.Main = main
 	win.ScaleObj = Scaled(main)
@@ -5820,11 +4945,11 @@ function MX:CreateWindow(o)
 	hline.BackgroundTransparency = 0.5
 	local hl = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, Position = UDim2.new(0, 12, 0, 0), ZIndex = 4 }, header)
 	List(hl, 9, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
-	local bsz = Touch and 32 or 30
-	local logo = o.Logo ~= nil and Picture(hl, o.Logo, { Size = UDim2.fromOffset(34, 34) }, 8) or MXLogo(hl, 34)
+	local bsz = 28
+	local logo = o.Logo ~= nil and Picture(hl, o.Logo, { Size = UDim2.fromOffset(28, 28) }, 8) or MXLogo(hl, 28)
 	logo.LayoutOrder = 1
 	if o.Collapsible ~= false then Tap(Hit(logo, 3), function() win:ToggleSidebar() end) end
-	win.TitleLabel = Lbl(hl, { Text = tostring(o.Title or "MX HUB"), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, Font = FONT.Bold, TextSize = 19, LayoutOrder = 2 })
+	win.TitleLabel = Lbl(hl, { Text = tostring(o.Title or "MX HUB"), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, Font = FONT.Bold, TextSize = 16, LayoutOrder = 2 })
 	if o.SubTitle ~= false then
 		win.SubDivider = Lbl(hl, { Text = "/", Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 17, LayoutOrder = 3 }, "Sub")
 		win.SubLabel = Lbl(hl, { Text = "", Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 13, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 4 }, "Sub")
@@ -5832,7 +4957,7 @@ function MX:CreateWindow(o)
 		win.SubLabel.Text = tostring(o.SubTitle or "")
 	end
 	local function pill(order)
-		local p = Box(hl, { Size = UDim2.fromOffset(0, 24), AutomaticSize = AX, LayoutOrder = order }, "Card", 12, "Border")
+		local p = Box(hl, { Size = UDim2.fromOffset(0, 22), AutomaticSize = AX, LayoutOrder = order }, "Card", 11, "Border")
 		List(p, 5, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 		Pad(p, 0, 10, 0, 10)
 		return p
@@ -6008,9 +5133,9 @@ function MX:CreateWindow(o)
 	local fx = New("Frame", { Name = "FX", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ClipsDescendants = true, ZIndex = 3, Visible = false }, content)
 	New("UICorner", { CornerRadius = UDim.new(0, 10) }, fx)
 	win.FX = fx
-	win.TitleBar = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 44), ZIndex = 4 }, content)
-	win.PageName = Lbl(win.TitleBar, { Position = UDim2.fromOffset(12, 2), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, Font = FONT.Bold, TextSize = 25 })
-	win.PageHost = New("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 1, -44), ClipsDescendants = true }, content)
+	win.TitleBar = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 36), ZIndex = 4 }, content)
+	win.PageName = Lbl(win.TitleBar, { Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, Font = FONT.Bold, TextSize = 21 })
+	win.PageHost = New("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 1, -34), ClipsDescendants = true }, content)
 	table.insert(MX.Lang.Listeners, function()
 		if win.Selected then win.PageName.Text = MX:T(win.Selected.Title) end
 	end)
@@ -6080,7 +5205,7 @@ function MX:CreateWindow(o)
 	if mbOpt == true or type(mbOpt) == "table" or (mbOpt == "Auto" and Touch) then
 		win:SetMobileButton(true, type(mbOpt) == "table" and mbOpt or nil)
 	end
-	if o.Watermark ~= false and not MX.Watermark then MX:EnsureWatermark(win.TitleText) end
+	if o.Watermark == true and not MX.Watermark then MX:EnsureWatermark(win.TitleText) end
 	if o.KeybindList ~= false and not MX.KeyList then MX:EnsureKeyList() end
 	if o.Home ~= false then win:_BuildHome(type(o.Home) == "table" and o.Home or nil) end
 	if o.Settings ~= false then win:AddSettingsTab(type(o.Settings) == "table" and o.Settings or nil) end
@@ -6925,47 +6050,6 @@ function MX._Run(fn, ...)
 	end, ...)
 end
 
-MX._deps = {}
-function MX._DepTick()
-	for i = #MX._deps, 1, -1 do
-		local d = MX._deps[i]
-		if not d.row.Parent then
-			table.remove(MX._deps, i)
-		else
-			local ok, vis = pcall(d.check)
-			if ok and d.row.Visible ~= vis then d.row.Visible = vis end
-		end
-	end
-end
-function MX._Depend(row, o)
-	local d = type(o) == "table" and o.Depends or nil
-	if d == nil or not row then return end
-	local flag, want = d, true
-	if type(d) == "table" then
-		flag = d.Flag or d[1]
-		if d.Value ~= nil then want = d.Value elseif d[2] ~= nil then want = d[2] end
-	end
-	local function check()
-		local v = MX.Flags[flag]
-		if type(want) == "function" then return want(v) and true or false end
-		if want == true then return v ~= nil and v ~= false and not (type(v) == "table" and #v == 0) end
-		if want == false then return not v end
-		if type(v) == "table" and type(want) == "string" then return table.find(v, want) ~= nil end
-		return v == want
-	end
-	table.insert(MX._deps, { row = row, check = check })
-	row.Visible = check()
-	if not MX._depLoop then
-		MX._depLoop = true
-		task.spawn(function()
-			while not MX.Dead do
-				MX._DepTick()
-				task.wait(0.12)
-			end
-		end)
-	end
-end
-
 function Container:AddLabel(o, color)
 	local text = o
 	if type(o) == "table" then text, color = o.Title or o.Text or o.Content, o.Color or color end
@@ -6981,7 +6065,6 @@ function Container:AddLabel(o, color)
 	end
 	function obj:Get() return l.Text end
 	function obj:SetVisible(v) l.Visible = v end
-	MX._Depend(l, type(o) == "table" and o or nil)
 	return obj
 end
 
@@ -7000,7 +6083,6 @@ function Container:AddDivider(o)
 		f = Box(self.Content, { Size = UDim2.new(1, 0, 0, 1), LayoutOrder = self:_Order() }, "Border")
 		f.BackgroundTransparency = 0.4
 	end
-	MX._Depend(f, o)
 	local obj = {}
 	function obj:SetVisible(v) f.Visible = v end
 	return obj
@@ -7045,7 +6127,6 @@ function Container:AddPicture(o)
 		Tap(ph, function() MX._Run(o.Callback) end)
 	end
 	self:_Reg(o.Title, row)
-	MX._Depend(row, o)
 	return obj
 end
 
@@ -7090,39 +6171,37 @@ function Container:AddStat(o)
 	end
 	if o.Callback then Tap(Hit(row, 3), function() MX._Run(o.Callback, obj.Value) end) end
 	self:_Reg(o.Title, row)
-	MX._Depend(row, o)
 	return obj
 end
 
-local function Tile(parent, spec, order)
-	local box = Box(parent, { LayoutOrder = order, ClipsDescendants = true }, "Card", 10, "Border")
-	GlassOn(box, 0.35)
+local function Tile(parent, spec, order, flat)
+	local box = Box(parent, { LayoutOrder = order, ClipsDescendants = true }, not flat and "Card" or nil, 10, not flat and "Border" or nil)
+	if not flat then GlassOn(box, 0.35) end
 	local image
 	local left = 10
-	local source = spec.Image or spec.Icon
-	if source ~= nil then
+	if spec.Image ~= nil or spec.Icon ~= nil then
 		if spec.Image ~= nil then
 			image = Picture(box, spec.Image, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0), Size = UDim2.fromOffset(30, 30) })
 		else
-			local icon = MakeIcon(box, spec.Icon, 20, "Accent")
+			local icon = MakeIcon(box, MX:ArtName(spec.Icon), 28, "Accent")
 			icon.AnchorPoint = Vector2.new(0, 0.5)
-			icon.Position = UDim2.new(0, 12, 0.5, 0)
+			icon.Position = UDim2.new(0, 9, 0.5, 0)
 		end
-		left = 44
+		left = 45
 	end
-	Upper((Lbl(box, { Text = tostring(spec.Title or ""), Position = UDim2.fromOffset(left, 9), Size = UDim2.new(1, -(left + 8), 0, 13), TextSize = 10, Font = FONT.Bold, TextTruncate = Enum.TextTruncate.AtEnd, Tr = true }, "Sub")))
-	local value = Lbl(box, { Position = UDim2.fromOffset(left, 24), Size = UDim2.new(1, -(left + 8), 0, 17), TextSize = 14, Font = FONT.Bold, RichText = true, TextTruncate = Enum.TextTruncate.AtEnd }, typeof(spec.Color) == "Color3" and false or "Text")
+	Upper((Lbl(box, { Text = tostring(spec.Title or ""), Position = UDim2.new(0, left, 0.5, -16), Size = UDim2.new(1, -(left + 6), 0, 13), TextSize = 9, Font = FONT.Bold, TextTruncate = Enum.TextTruncate.AtEnd, Tr = true }, "Sub")))
+	local value = Lbl(box, { Position = UDim2.new(0, left, 0.5, -1), Size = UDim2.new(1, -(left + 6), 0, 17), TextSize = 14, Font = FONT.Bold, RichText = true, TextTruncate = Enum.TextTruncate.AtEnd }, typeof(spec.Color) == "Color3" and false or "Text")
 	if typeof(spec.Color) == "Color3" then value.TextColor3 = spec.Color end
 	local fill
 	if spec.Max ~= nil then
-		local track = Box(box, { Position = UDim2.new(0, left, 1, -9), Size = UDim2.new(1, -(left + 10), 0, 3) }, "Off", 2)
+		local track = Box(box, { Position = UDim2.new(0, left, 1, -8), Size = UDim2.new(1, -(left + 10), 0, 3) }, "Off", 2)
 		fill = Box(track, { Size = UDim2.fromScale(0, 1) }, "Accent", 2)
 	end
 	local note
 	if spec.Note ~= nil then
-		note = Lbl(box, { Position = UDim2.fromOffset(left, 41), Size = UDim2.new(1, -(left + 8), 0, 12), TextSize = 10, Font = FONT.Reg, TextTruncate = Enum.TextTruncate.AtEnd }, "Sub")
+		note = Lbl(box, { Position = UDim2.new(0, left, 0.5, 15), Size = UDim2.new(1, -(left + 6), 0, 12), TextSize = 9, Font = FONT.Reg, TextTruncate = Enum.TextTruncate.AtEnd }, "Sub")
 	end
-	return { image = image, value = value, fill = fill, note = note, max = spec.Max, noteSource = spec.Note }
+	return { box = box, image = image, value = value, fill = fill, note = note, max = spec.Max, noteSource = spec.Note }
 end
 
 local function Every(owner, interval, fn)
@@ -7146,15 +6225,18 @@ function Container:AddStatGrid(o)
 	o = o or {}
 	local columns = math.max(o.Columns or 2, 1)
 	local items = o.Items or {}
-	local grid = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = self:_Order() }, self.Content)
 	local height = 52
 	for _, spec in ipairs(items) do
 		if spec.Note ~= nil then height = 62 end
 	end
-	New("UIGridLayout", { CellSize = UDim2.new(1 / columns, -math.ceil(6 * (columns - 1) / columns), 0, height), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
+	local gap = o.Joined and 0 or 8
+	local grid = Box(self.Content, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = self:_Order() }, o.Joined and "Card" or nil, 10, o.Joined and "Border" or nil)
+	if o.Joined then GlassOn(grid, 0.35) end
+	New("UIGridLayout", { CellSize = UDim2.new(1 / columns, -math.ceil(gap * (columns - 1) / columns), 0, height), CellPadding = UDim2.fromOffset(gap, gap), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
 	local tiles = {}
 	for i, spec in ipairs(items) do
-		local tile = Tile(grid, spec, i)
+		local tile = Tile(grid, spec, i, o.Joined)
+		if o.Joined and (i - 1) % columns > 0 then Divider(tile.box, { Position = UDim2.fromOffset(0, 10), Size = UDim2.new(0, 1, 1, -20) }) end
 		tile.source = spec.Value
 		tiles[spec.Key or spec.Title or i] = tile
 	end
@@ -7184,24 +6266,31 @@ function Container:AddStatGrid(o)
 	end
 	function obj:SetVisible(v) grid.Visible = v end
 	self:_Reg(o.Title, grid)
-	MX._Depend(grid, o)
 	return obj
 end
 
-function Container:AddMeter(o)
-	o = o or {}
-	local row = Box(self.Content, { Size = UDim2.new(1, 0, 0, o.Callback and 80 or 46), LayoutOrder = self:_Order() }, "Element", 8)
-	local image = Picture(row, o.Image, { Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(30, 30) })
-	Lbl(row, { Text = tostring(o.Title or ""), Position = UDim2.fromOffset(46, 7), Size = UDim2.new(0.6, -46, 0, 15), TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd, Tr = true })
-	local amount = Lbl(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 7), Size = UDim2.new(0.4, 0, 0, 15), TextSize = 12, TextXAlignment = RIGHT })
-	local track = Box(row, { Position = UDim2.fromOffset(46, 28), Size = UDim2.new(1, -94, 0, 6) }, "Off", 3)
+local function MeterRow(parent, o, order)
+	local row = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, o.Callback and 62 or 34), LayoutOrder = order }, parent)
+	local image
+	if o.Icon then
+		image = MakeIcon(row, MX:ArtName(o.Icon), 28, "Accent")
+		image.Position = UDim2.fromOffset(0, 3)
+	else
+		image = Picture(row, o.Image, { Position = UDim2.fromOffset(0, 3), Size = UDim2.fromOffset(28, 28) })
+	end
+	Lbl(row, { Text = tostring(o.Title or ""), Position = UDim2.fromOffset(36, 1), Size = UDim2.new(0.6, -36, 0, 15), TextSize = 11, TextTruncate = Enum.TextTruncate.AtEnd, Tr = true })
+	local amount = Lbl(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 1), Size = UDim2.new(0.4, 0, 0, 15), TextSize = 11, TextXAlignment = RIGHT })
+	local track = Box(row, { Position = UDim2.fromOffset(36, 21), Size = UDim2.new(1, -68, 0, 5) }, "Off", 3)
 	local fill = Box(track, { Size = UDim2.fromScale(0, 1) }, "Accent", 3)
-	local percent = Lbl(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 24), Size = UDim2.fromOffset(34, 14), TextSize = 11, TextXAlignment = RIGHT, Font = FONT.Reg }, "Sub")
+	local percent = Lbl(row, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 17), Size = UDim2.fromOffset(30, 13), TextSize = 10, TextXAlignment = RIGHT, Font = FONT.Reg }, "Sub")
 	if o.Callback then
-		local button = Box(row, { Position = UDim2.fromOffset(8, 46), Size = UDim2.new(1, -16, 0, 26) }, "Card", 6, "Border")
-		Lbl(button, { Text = o.Button or "Open", Size = UDim2.fromScale(1, 1), TextXAlignment = CENTER, TextSize = 12, Tr = true })
+		local button = Box(row, { Position = UDim2.fromOffset(0, 37), Size = UDim2.new(1, 0, 0, 24) }, "Element", 7, "Border")
+		local flow = New("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, button)
+		List(flow, 6, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
+		Lbl(flow, { Text = o.Button or "Open", Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 11, Font = FONT.Bold, LayoutOrder = 1, Tr = true })
+		MakeIcon(flow, "chevron-right", 11, "Sub").LayoutOrder = 2
 		local hit = Hit(button, 3)
-		Hover(hit, button, "Card", "Hover")
+		Hover(hit, button, "Element", "Hover")
 		Tap(hit, function() MX._Run(o.Callback) end)
 	end
 	local current, maximum = 0, o.Max or 100
@@ -7224,8 +6313,13 @@ function Container:AddMeter(o)
 	else
 		obj:Set(o.Value)
 	end
+	return obj, row
+end
+
+function Container:AddMeter(o)
+	o = o or {}
+	local obj, row = MeterRow(self.Content, o, self:_Order())
 	self:_Reg(o.Title, row)
-	MX._Depend(row, o)
 	return obj
 end
 
@@ -7235,16 +6329,16 @@ function Container:AddActionBar(o)
 	local columns = math.max(o.Columns or math.min(#items, 4), 1)
 	local bar = Box(self.Content, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = self:_Order() }, "Card", 10, "Border")
 	GlassOn(bar, 0.35)
-	New("UIGridLayout", { CellSize = UDim2.new(1 / columns, 0, 0, Touch and 48 or 44), CellPadding = UDim2.new(), SortOrder = Enum.SortOrder.LayoutOrder }, bar)
+	New("UIGridLayout", { CellSize = UDim2.new(1 / columns, 0, 0, 50), CellPadding = UDim2.new(), SortOrder = Enum.SortOrder.LayoutOrder }, bar)
 	for i, item in ipairs(items) do
 		local b = FlatRow(bar, { LayoutOrder = i })
 		local inner = New("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ClipsDescendants = true }, b)
 		local flow = List(inner, 3, Enum.FillDirection.Vertical, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
-		local icon = MakeIcon(inner, item.Icon, 16, item.Danger and "Danger" or "Accent")
+		local icon = MakeIcon(inner, item.Icon, 16, item.Danger and "Danger" or "Text")
 		if icon then icon.LayoutOrder = 1 end
-		local text = Lbl(inner, { Text = tostring(item.Title or ""), Size = UDim2.new(1, -4, 0, 14), TextSize = 11, TextXAlignment = CENTER, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 2, Tr = true }, item.Danger and "Danger" or "Text")
+		local text = Lbl(inner, { Text = tostring(item.Title or ""), Size = UDim2.new(1, -4, 0, 14), TextSize = 11, TextXAlignment = CENTER, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 2, Tr = true })
 		local function arrange()
-			local wide = bar.AbsoluteSize.X / MX.Scale / columns >= 92
+			local wide = bar.AbsoluteSize.X / MX.Scale / columns >= 88
 			flow.FillDirection = wide and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
 			flow.Padding = UDim.new(0, wide and 7 or 3)
 			text.AutomaticSize = wide and AX or Enum.AutomaticSize.None
@@ -7252,14 +6346,13 @@ function Container:AddActionBar(o)
 		end
 		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
 		arrange()
-		if (i - 1) % columns > 0 then Divider(b, { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(0, 1, 1, -16) }) end
+		if (i - 1) % columns > 0 then Divider(b, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(0, 1, 1, -24) }) end
 		local hit = Hit(b, 3)
 		Hover(hit, b, nil, "Hover")
 		Tap(hit, function() MX._Run(item.Callback) end)
 	end
 	local obj = {}
 	function obj:SetVisible(v) bar.Visible = v end
-	MX._Depend(bar, o)
 	return obj
 end
 
@@ -7272,40 +6365,81 @@ local function ExecutorName()
 	return "Unknown"
 end
 
+local function GameThumbnails()
+	local url = "https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=" .. game.GameId .. "&countPerUniverse=10&defaults=true&size=768x432&format=Png&isCircular=false"
+	local ok, list = pcall(function()
+		local data = HttpService:JSONDecode(game:HttpGet(url))
+		local found = {}
+		for _, thumb in ipairs(data.data[1].thumbnails) do
+			if thumb.state == "Completed" then
+				found[#found + 1] = getcustomasset and thumb.imageUrl or ("rbxthumb://type=Asset&id=" .. thumb.targetId .. "&w=768&h=432")
+			end
+		end
+		return found
+	end)
+	return ok and list or {}
+end
+
+local function Loaded(label)
+	for _ = 1, 30 do
+		if not label.Parent then return false end
+		if label.Image ~= "" and label.IsLoaded then return true end
+		task.wait(0.2)
+	end
+	return label.Image ~= ""
+end
+
+local function Slideshow(front, back, o, win)
+	local list = o.Images or (o.Image == nil and GameThumbnails()) or {}
+	if #list == 0 or not front.Parent then return end
+	MX:SetImage(front, list[1])
+	local index = 1
+	while #list > 1 and front.Parent and not MX.Dead do
+		task.wait(o.Rotate or 4)
+		if not win or win.Open then
+			index = index % #list + 1
+			MX:SetImage(back, list[index])
+			if Loaded(back) then
+				Tween(front, { ImageTransparency = 1 }, 0.8)
+				task.wait(0.85)
+				front.Image = back.Image
+				front.ImageTransparency = 0
+			end
+		end
+	end
+end
+
 function Container:AddGameCard(o)
 	o = type(o) == "table" and o or {}
 	local discord = o.Discord
-	local infoHeight = discord and 154 or 62
-	local card = Box(self.Content, { Size = UDim2.new(1, 0, 0, 176), LayoutOrder = self:_Order() }, "Card", 12, "Border")
+	local infoHeight = discord and 119 or 48
+	local card = Box(self.Content, { Size = UDim2.new(1, 0, 0, 134), LayoutOrder = self:_Order() }, "Card", 12, "Border")
 	GlassOn(card, 0.45)
 
-	local art = Box(card, {}, "Card", 8)
-	local image = Picture(art, o.Image, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop }, 8)
+	local art = Box(card, { ClipsDescendants = true }, "Element", 10)
+	local back = Picture(art, nil, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop }, 10)
+	local image = Picture(art, o.Image, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ZIndex = 2 }, 10)
 	if o.Image == nil then
 		image.Image = string.format("rbxthumb://type=GameThumbnail&id=%d&w=768&h=432", game.PlaceId)
-		task.spawn(function()
-			for _ = 1, 12 do
-				task.wait(0.5)
-				if not image.Parent or image.IsLoaded then return end
-			end
-			MX:SetImage(image, { Game = true })
-		end)
 	end
+	task.spawn(Slideshow, image, back, o, self.Win)
 	local info = New("Frame", { BackgroundTransparency = 1 }, card)
 
-	Lbl(info, { Text = "CURRENT GAME", Size = UDim2.new(1, 0, 0, 14), TextSize = 10, Font = FONT.Bold, Tr = true }, "Accent")
+	local top = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 20) }, info)
+	List(top, 6, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
+	Lbl(top, { Text = "CURRENT GAME", Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 9, Font = FONT.Bold, LayoutOrder = 1, Tr = true }, "Sub")
 	local name = ExecutorName()
-	local chip = Box(info, { Position = UDim2.fromOffset(0, 41), Size = UDim2.fromOffset(0, 20), AutomaticSize = AX }, "Element", 6)
+	local chip = Box(top, { Size = UDim2.fromOffset(0, 20), AutomaticSize = AX, LayoutOrder = 2 }, "Element", 6, "Border")
 	List(chip, 4, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
-	Pad(chip, 0, 7, 0, 5)
+	Pad(chip, 0, 7, 0, 4)
 	local executorImage = o.ExecutorImage or (o.ExecutorImages and o.ExecutorImages[name])
 	local slug = name:lower():gsub("%s", "")
 	if not executorImage and MX.ExecutorIcons[slug] then executorImage = MX.ExecutorIconUrl .. slug .. ".png" end
-	local badge = MakeIcon(chip, executorImage or "cpu", 14, "Accent")
+	local badge = MakeIcon(chip, executorImage or "cpu", 14, "Success")
 	badge.LayoutOrder = 1
-	Lbl(chip, { Text = name, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 11, Font = FONT.Bold, LayoutOrder = 2 })
+	Lbl(chip, { Text = name, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 10, Font = FONT.Bold, LayoutOrder = 2 }, "Success")
 
-	local title = Lbl(info, { Text = tostring(o.Title or game.Name), Position = UDim2.fromOffset(0, 15), Size = UDim2.new(1, 0, 0, 23), Font = FONT.Bold, TextSize = 17, TextTruncate = Enum.TextTruncate.AtEnd })
+	local title = Lbl(info, { Text = tostring(o.Title or game.Name), Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 20), Font = FONT.Bold, TextSize = 16, TextTruncate = Enum.TextTruncate.AtEnd })
 	if o.Title == nil then
 		FetchGameName(function(product)
 			if title.Parent then title.Text = product end
@@ -7313,39 +6447,54 @@ function Container:AddGameCard(o)
 	end
 
 	if discord then
-		local panel = Box(info, { Position = UDim2.fromOffset(0, 68), Size = UDim2.new(1, 0, 0, 86) }, "Element", 10)
-		local tile = New("Frame", { BackgroundColor3 = C3(88, 101, 242), BorderSizePixel = 0, Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(32, 32) }, panel)
+		local panel = Box(info, { Position = UDim2.fromOffset(0, 50), Size = UDim2.new(1, 0, 0, 69) }, "Element", 10)
+		local tile = New("Frame", { BackgroundColor3 = C3(88, 101, 242), BorderSizePixel = 0, Position = UDim2.fromOffset(7, 7), Size = UDim2.fromOffset(28, 28) }, panel)
 		New("UICorner", { CornerRadius = UDim.new(0, 8) }, tile)
-		local logo = MakeIcon(tile, discord.Icon or "message-circle", 20, false)
-		logo.AnchorPoint = Vector2.new(0.5, 0.5)
-		logo.Position = UDim2.fromScale(0.5, 0.5)
-		Lbl(panel, { Text = discord.Title or "Discord", Position = UDim2.fromOffset(47, 8), Size = UDim2.new(1, -52, 0, 17), TextSize = 13, Font = FONT.Bold, TextTruncate = Enum.TextTruncate.AtEnd })
-		Lbl(panel, { Text = discord.Subtitle or "Updates & support", Position = UDim2.fromOffset(47, 25), Size = UDim2.new(1, -52, 0, 15), TextSize = 11, Font = FONT.Reg, TextTruncate = Enum.TextTruncate.AtEnd, Tr = true }, "Sub")
-		local join = Box(panel, { Position = UDim2.fromOffset(8, 48), Size = UDim2.new(1, -16, 0, 30) }, "Accent", 8)
+		local logo = Picture(tile, nil, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(19, 19), ScaleType = Enum.ScaleType.Fit })
+		MX:SetImage(logo, discord.Image or (MX.IconUrl .. "brand/discord.png"), function()
+			local fallback = MakeIcon(tile, discord.Icon or "message-circle", 17, false)
+			fallback.AnchorPoint = Vector2.new(0.5, 0.5)
+			fallback.Position = UDim2.fromScale(0.5, 0.5)
+		end)
+		Lbl(panel, { Text = discord.Title or "Discord", Position = UDim2.fromOffset(42, 7), Size = UDim2.new(1, -46, 0, 15), TextSize = 12, Font = FONT.Bold, TextTruncate = Enum.TextTruncate.AtEnd })
+		Lbl(panel, { Text = discord.Subtitle or "Updates & support", Position = UDim2.fromOffset(42, 22), Size = UDim2.new(1, -46, 0, 13), TextSize = 9, Font = FONT.Reg, TextTruncate = Enum.TextTruncate.AtEnd, Tr = true }, "Sub")
+		local join = Box(panel, { Position = UDim2.fromOffset(7, 40), Size = UDim2.new(1, -14, 0, 24) }, "Accent", 7)
 		local label = New("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ClipsDescendants = true }, join)
 		List(label, 6, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
-		Lbl(label, { Text = "Join Discord", Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 12, Font = FONT.Bold, LayoutOrder = 1, Tr = true }, "OnAccent")
-		MakeIcon(label, "external-link", 13, "OnAccent").LayoutOrder = 2
+		local caption = Lbl(label, { Text = "Join Discord", Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 11, Font = FONT.Bold, LayoutOrder = 1 }, "OnAccent")
+		local open = MakeIcon(label, "external-link", 12, "OnAccent")
+		local done = MakeIcon(label, "check", 12, "OnAccent")
+		open.LayoutOrder, done.LayoutOrder = 2, 2
+		done.Visible = false
+		local copied = 0
 		Tap(Hit(join, 3), function()
 			local invite = tostring(discord.Invite or "")
-			if invite ~= "" and Copy(invite) then
-				MX:Success("Discord", "Invite copied: " .. invite, 3)
-			else
+			if invite == "" or not Copy(invite) then
 				MX:Warning("Discord", invite ~= "" and invite or "No invite set", 4)
+				return
 			end
+			copied += 1
+			local mine = copied
+			caption.Text, open.Visible, done.Visible = MX:T("Copied!"), false, true
+			task.delay(1.6, function()
+				if mine == copied and caption.Parent then caption.Text, open.Visible, done.Visible = "Join Discord", true, false end
+			end)
 		end)
 	end
 
 	local function arrange()
-		local wide = card.AbsoluteSize.X / MX.Scale >= 290
-		if wide then
-			art.Position, art.Size = UDim2.fromOffset(10, 10), UDim2.new(0.58, -15, 1, -20)
-			info.Position, info.Size = UDim2.new(0.58, 5, 0, 10), UDim2.new(0.42, -15, 0, infoHeight)
-			card.Size = UDim2.new(1, 0, 0, math.max(infoHeight, 130) + 20)
+		local width = card.AbsoluteSize.X / MX.Scale
+		if width >= 290 then
+			local artWidth = math.floor(width * 0.573)
+			local artHeight = math.floor(artWidth / 1.9)
+			local height = math.max(artHeight + 14, infoHeight + 14)
+			art.Position, art.Size = UDim2.fromOffset(8, 7), UDim2.fromOffset(artWidth, height - 14)
+			info.Position, info.Size = UDim2.fromOffset(artWidth + 18, math.floor((height - infoHeight) / 2)), UDim2.new(1, -(artWidth + 26), 0, infoHeight)
+			card.Size = UDim2.new(1, 0, 0, height)
 		else
-			art.Position, art.Size = UDim2.fromOffset(10, 10), UDim2.new(1, -20, 0, 130)
-			info.Position, info.Size = UDim2.fromOffset(10, 150), UDim2.new(1, -20, 0, infoHeight)
-			card.Size = UDim2.new(1, 0, 0, infoHeight + 160)
+			art.Position, art.Size = UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 130)
+			info.Position, info.Size = UDim2.fromOffset(8, 146), UDim2.new(1, -16, 0, infoHeight)
+			card.Size = UDim2.new(1, 0, 0, infoHeight + 154)
 		end
 	end
 	card:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
@@ -7355,7 +6504,6 @@ function Container:AddGameCard(o)
 	function obj:SetImage(src) MX:SetImage(image, src) end
 	function obj:SetVisible(v) card.Visible = v end
 	self:_Reg(o.Title or "Game", card)
-	MX._Depend(card, o)
 	return obj
 end
 
@@ -7407,7 +6555,6 @@ function Container:AddBanner(o)
 	end
 	function obj:SetVisible(v) row.Visible = v end
 	self:_Reg(o.Title, row)
-	MX._Depend(row, o)
 	return obj
 end
 
@@ -7437,7 +6584,6 @@ function Container:AddGroupbox(o)
 	List(content, 6)
 	local child = self:_Child(content)
 	function child:SetVisible(v) box.Visible = v end
-	MX._Depend(box, o)
 	return child
 end
 
@@ -7453,7 +6599,7 @@ function Container:AddPlayerDropdown(o)
 	end
 	local dd = self:AddDropdown({
 		Title = o.Title or "Player", Description = o.Description, Flag = o.Flag, Values = names(),
-		Placeholder = o.Placeholder or "Select player", Callback = o.Callback, Depends = o.Depends, Badge = o.Badge,
+		Placeholder = o.Placeholder or "Select player", Callback = o.Callback, Badge = o.Badge,
 	})
 	local function refresh() dd:Refresh(names()) end
 	Conn(Players.PlayerAdded, refresh)
@@ -7473,14 +6619,6 @@ do
 		down = "Remove", remove = "Remove", removed = "Remove", delete = "Remove", deleted = "Remove", ["-"] = "Remove",
 		fix = "Fix", fixed = "Fix", change = "Fix", changed = "Fix", update = "Fix", updated = "Fix", ["~"] = "Fix",
 	}
-	local style = {
-		Add = { tok = "Success", sym = "+" },
-		Remove = { tok = "Danger", sym = "-" },
-		Fix = { tok = "Warning", sym = "~" },
-	}
-	local function esc(t)
-		return (tostring(t):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
-	end
 	local function norm(e)
 		local text, kind, note
 		if type(e) == "string" then
@@ -7524,6 +6662,8 @@ do
 			Version = tostring(e.Version or e.Name or "1.0"),
 			Date = e.Date and tostring(e.Date) or nil,
 			Title = e.Title and tostring(e.Title) or nil,
+			Badge = e.Badge, Author = e.Author, Time = tonumber(e.Time), Buttons = e.Buttons,
+			Text = type(e.Text) == "table" and table.concat(e.Text, "\n") or e.Text,
 			Entries = expand(e.Entries or e.Changes or e.List),
 		}
 	end
@@ -7537,110 +6677,7 @@ do
 		for _, fn in ipairs(MX.NewsListeners) do fn() end
 	end
 	function MX:GetChangelog() return MX.Changelog end
-
-	function Window:CloseChangelog()
-		local dim = self._cl
-		self._cl = nil
-		if dim and dim.Parent then
-			Tween(dim, { BackgroundTransparency = 1 }, 0.12)
-			task.delay(0.12, function() if dim.Parent then dim:Destroy() end end)
-		end
-	end
-
-	function Window:OpenChangelog()
-		if self._cl and self._cl.Parent then return end
-		local list = MX.Changelog
-		MX:CloseAllPopups()
-		local dim = New("TextButton", { AutoButtonColor = false, Text = "", BackgroundColor3 = C3(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 60, BorderSizePixel = 0 }, self.Main)
-		New("UICorner", { CornerRadius = UDim.new(0, 10) }, dim)
-		Tween(dim, { BackgroundTransparency = 0.45 }, 0.15)
-		self._cl = dim
-		Tap(dim, function() self:CloseChangelog() end)
-		local pw = math.min(440, (self.W or 480) - 32)
-		local ph = math.min(400, (self.H or 420) - 40)
-		local panel = Box(dim, { Size = UDim2.fromOffset(pw, ph), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 61, Active = true }, "Card", 10, "Border")
-		local head = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 46) }, panel)
-		local hic = MakeIcon(head, "history", 18, "Accent")
-		hic.AnchorPoint = Vector2.new(0, 0.5)
-		hic.Position = UDim2.new(0, 14, 0.5, 0)
-		Lbl(head, { Text = "Changelog", Position = UDim2.new(0, 42, 0, 7), Size = UDim2.new(1, -96, 0, 18), Font = FONT.Bold, TextSize = 16, Tr = true })
-		Lbl(head, { Text = latest and ("Latest version " .. latest.Version) or "", Position = UDim2.new(0, 42, 0, 26), Size = UDim2.new(1, -96, 0, 14), Font = FONT.Reg, TextSize = 11 }, "Sub")
-		local xb = Box(head, { Size = UDim2.fromOffset(28, 28), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) }, "Element", 6)
-		local xi = MakeIcon(xb, "x", 14, "Sub")
-		xi.AnchorPoint = Vector2.new(0.5, 0.5)
-		xi.Position = UDim2.fromScale(0.5, 0.5)
-		local xh = Hit(xb, 3)
-		Hover(xh, xb, "Element", "Hover")
-		Tap(xh, function() self:CloseChangelog() end)
-		local line = Box(panel, { Size = UDim2.new(1, -20, 0, 1), Position = UDim2.new(0, 10, 0, 46) }, "Border")
-		line.BackgroundTransparency = 0.5
-		local sc = New("ScrollingFrame", { BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.new(0, 0, 0, 52), Size = UDim2.new(1, 0, 1, -58), CanvasSize = UDim2.new(), AutomaticCanvasSize = AY, ScrollBarThickness = Touch and 4 or 3, ScrollingDirection = Enum.ScrollingDirection.Y }, panel)
-		Pad(sc, 4, 14, 8, 14)
-		List(sc, 8)
-		if #list == 0 then
-			Lbl(sc, { Text = "No changelog yet", Size = UDim2.new(1, 0, 0, 40), TextXAlignment = CENTER, TextSize = 13, Tr = true }, "Sub")
-		end
-		for idx, v in ipairs(list) do
-			local card = Box(sc, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = idx }, "Element", 8)
-			List(card, 0)
-			local hd = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, Touch and 44 or 38), LayoutOrder = 1 }, card)
-			local info = New("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.new(1, -140, 1, 0) }, hd)
-			List(info, 8, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
-			local pill = Box(info, { Size = UDim2.new(0, 0, 0, 20), AutomaticSize = AX, LayoutOrder = 1 }, "Accent", 10)
-			Pad(pill, 0, 8, 0, 8)
-			Lbl(pill, { Text = "v" .. v.Version, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, Font = FONT.Bold, TextSize = 12 }, "OnAccent")
-			if v.Title then
-				Lbl(info, { Text = v.Title, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, Font = FONT.Bold, TextSize = 13, LayoutOrder = 2 })
-			end
-			if v.Date then
-				Lbl(info, { Text = v.Date, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, Font = FONT.Reg, TextSize = 11, LayoutOrder = 3 }, "Sub")
-			end
-			local counts = { Add = 0, Remove = 0, Fix = 0 }
-			for _, e in ipairs(v.Entries) do counts[e.Kind] += 1 end
-			local chips = New("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -34, 0.5, 0), Size = UDim2.new(0, 0, 0, 20), AutomaticSize = AX }, hd)
-			List(chips, 4, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
-			for ci, kind in ipairs({ "Add", "Remove", "Fix" }) do
-				if counts[kind] > 0 then
-					local st = style[kind]
-					local chip = Box(chips, { Size = UDim2.new(0, 0, 0, 18), AutomaticSize = AX, LayoutOrder = ci }, st.tok, 5)
-					chip.BackgroundTransparency = 0.82
-					Pad(chip, 0, 6, 0, 6)
-					Lbl(chip, { Text = st.sym .. counts[kind], Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, Font = FONT.Bold, TextSize = 11 }, st.tok)
-				end
-			end
-			local arrow = MakeIcon(hd, "chevron-down", 14, "Sub")
-			arrow.AnchorPoint = Vector2.new(1, 0.5)
-			arrow.Position = UDim2.new(1, -12, 0.5, 0)
-			local body = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = 2 }, card)
-			Pad(body, 2, 10, 10, 10)
-			List(body, 6)
-			for j, e in ipairs(v.Entries) do
-				local st = style[e.Kind]
-				local row = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = j }, body)
-				local badge = Box(row, { Size = UDim2.fromOffset(20, 20) }, st.tok, 5)
-				badge.BackgroundTransparency = 0.8
-				Lbl(badge, { Text = st.sym, Size = UDim2.fromScale(1, 1), TextXAlignment = CENTER, Font = FONT.Bold, TextSize = 14 }, st.tok)
-				local col = New("Frame", { BackgroundTransparency = 1, Position = UDim2.new(0, 28, 0, 0), Size = UDim2.new(1, -28, 0, 0), AutomaticSize = AY }, row)
-				List(col, 1)
-				Lbl(col, { Text = e.Kind == "Remove" and ("<s>" .. esc(e.Text) .. "</s>") or esc(e.Text), RichText = true, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Font = FONT.Reg, TextSize = 13, LayoutOrder = 1 }, e.Kind == "Remove" and "Sub" or "Text")
-				if e.Note then
-					Lbl(col, { Text = e.Note, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Font = FONT.Reg, TextSize = 11, LayoutOrder = 2 }, "Sub")
-				end
-			end
-			local expanded = idx == 1
-			body.Visible = expanded
-			arrow.Rotation = expanded and 0 or -90
-			local hh = Hit(hd, 2)
-			Hover(hh, card, "Element", "Hover")
-			Tap(hh, function()
-				expanded = not expanded
-				body.Visible = expanded
-				Tween(arrow, { Rotation = expanded and 0 or -90 }, 0.15)
-			end)
-		end
-	end
 end
-
 
 function MX:Rejoin()
 	local TeleportService = game:GetService("TeleportService")
@@ -7722,23 +6759,190 @@ function MX:EnsureKeyList()
 end
 
 local function Clock(seconds)
-	return string.format("%02d:%02d:%02d", math.floor(seconds / 3600), math.floor(seconds / 60) % 60, seconds % 60)
+	if seconds < 3600 then return string.format("%02d:%02d", math.floor(seconds / 60), seconds % 60) end
+	return string.format("%d:%02d:%02d", math.floor(seconds / 3600), math.floor(seconds / 60) % 60, seconds % 60)
+end
+
+;(function()
+local function Span(seconds)
+	seconds = math.floor(seconds)
+	if seconds < 3600 then return string.format("%dm %02ds", math.floor(seconds / 60), seconds % 60) end
+	return string.format("%dh %02dm", math.floor(seconds / 3600), math.floor(seconds / 60) % 60)
+end
+
+local function Ago(stamp)
+	local seconds = math.max(0, os.time() - stamp)
+	for _, unit in ipairs({ { 86400, "day" }, { 3600, "hour" }, { 60, "minute" } }) do
+		local count = math.floor(seconds / unit[1])
+		if count >= 1 then return count .. " " .. unit[2] .. (count > 1 and "s" or "") .. " ago" end
+	end
+	return "just now"
+end
+
+local BadgeTint = { NEW = C3(196, 150, 255), FIX = C3(255, 178, 92), HOT = C3(255, 116, 116), INFO = C3(120, 190, 255) }
+
+local function Panel(sec, pad, gap)
+	local card = Box(sec.Content, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = sec:_Order() }, "Card", 12, "Border")
+	GlassOn(card, 0.45)
+	Pad(card, pad, pad, pad, pad)
+	List(card, gap)
+	return card
+end
+
+local function Heading(parent, text, order)
+	Lbl(parent, { Text = text, Size = UDim2.new(1, 0, 0, 18), TextSize = 13, Font = FONT.Bold, LayoutOrder = order, Tr = true })
+end
+
+function Window:_BuildSession(tab, h, started)
+	local side = tab:AddSection({ NoHeader = true, Plain = true, Side = "Right" })
+	local card = Panel(side, 9, 6)
+	Heading(card, "This session", 1)
+
+	local items = {
+		{ Title = "Session Time", Icon = "hourglass", Value = function() return Span(os.clock() - started) end },
+	}
+	local extra = h.Session or {
+		{ Title = "Server Time", Icon = "server", Value = function() return Span(workspace.DistributedGameTime) end },
+	}
+	for _, item in ipairs(extra) do items[#items + 1] = item end
+
+	local tiles = {}
+	for i, spec in ipairs(items) do
+		local tile = Tile(card, spec, i + 1)
+		tile.box.Size = UDim2.new(1, 0, 0, 48)
+		tiles[i] = { label = tile.value, source = spec.Value }
+	end
+	Every(card, 0.5, function()
+		for _, tile in ipairs(tiles) do
+			local v = Read(tile.source)
+			tile.label.Text = v == nil and "-" or tostring(v)
+		end
+	end)
+
+	if not h.Inventory then return end
+	local order = #items + 2
+	for i, spec in ipairs(h.Inventory) do
+		local line = Box(card, { Size = UDim2.new(1, 0, 0, 1), LayoutOrder = order }, "Border")
+		line.BackgroundTransparency = 0.4
+		if i == 1 then Heading(card, "Inventory", order + 1) end
+		MeterRow(card, spec, order + 2)
+		order += 3
+	end
+end
+
+function Window:_BuildNews(tab, h)
+	local news = tab:AddSection({ NoHeader = true, Plain = true, Side = "Full" })
+	local card = Panel(news, 12, 10)
+
+	local function button(parent, text, icon, order, action)
+		local b = Box(parent, { Size = UDim2.new(0, 0, 0, 28), AutomaticSize = AX, LayoutOrder = order }, "Accent", 8)
+		b.BackgroundTransparency = 0.8
+		local rim = New("UIStroke", { Thickness = 1, Transparency = 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+		Bind(rim, { Color = "Accent" })
+		local flow = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX }, b)
+		List(flow, 7, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
+		Pad(flow, 0, 12, 0, 12)
+		Lbl(flow, { Text = text, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 11, Font = FONT.Bold, LayoutOrder = 1, Tr = true })
+		MakeIcon(flow, icon, 13, "Text").LayoutOrder = 2
+		local hit = Hit(b, 3)
+		Tap(hit, action)
+		hit.MouseEnter:Connect(function() Tween(b, { BackgroundTransparency = 0.65 }, 0.12) end)
+		hit.MouseLeave:Connect(function() Tween(b, { BackgroundTransparency = 0.8 }, 0.12) end)
+	end
+
+	local function joinDiscord()
+		local invite = tostring(h.Discord.Invite)
+		if Copy(invite) then
+			MX:Success("Discord", "Invite copied: " .. invite, 3)
+		else
+			MX:Warning("Discord", invite, 4)
+		end
+	end
+
+	local function goTo(spec)
+		for _, t in ipairs(self.Tabs) do
+			if t.Title == spec.Tab then t:Select() end
+		end
+		if spec.Callback then MX._Run(spec.Callback) end
+	end
+
+	local function entry(data, index)
+		local holder = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = index * 2 + 1 }, card)
+		local kind = tostring(data.Badge or "NEW"):upper()
+		local badge = Box(holder, { Position = UDim2.fromOffset(0, 1), Size = UDim2.fromOffset(34, 17), BackgroundColor3 = BadgeTint[kind] or BadgeTint.NEW, BackgroundTransparency = 0 }, nil, 6)
+		Lbl(badge, { Text = kind, Size = UDim2.fromScale(1, 1), TextXAlignment = CENTER, TextSize = 9, Font = FONT.Bold }, false).TextColor3 = C3(28, 24, 34)
+		local body = New("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(44, 0), Size = UDim2.new(1, -44, 0, 0), AutomaticSize = AY }, holder)
+		List(body, 7)
+		Lbl(body, { Text = tostring(data.Title or ("Update v" .. data.Version)), Size = UDim2.new(1, 0, 0, 18), TextSize = 14, Font = FONT.Bold, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 1 })
+		local text = data.Text
+		if not text then
+			local marks = { Add = "+  ", Remove = "-  ", Fix = "~  " }
+			local lines = {}
+			for _, e in ipairs(data.Entries) do lines[#lines + 1] = marks[e.Kind] .. e.Text end
+			text = table.concat(lines, "\n")
+		end
+		if text ~= "" then
+			Lbl(body, { Text = text, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextSize = 11, Font = FONT.Reg, LayoutOrder = 2 }, "Sub")
+		end
+		local buttons = data.Buttons or {}
+		local discord = index == 1 and h.Discord and h.Discord.Invite
+		if #buttons > 0 or discord then
+			local row = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = 3 }, body)
+			List(row, 6, Enum.FillDirection.Horizontal).Wraps = true
+			for i, spec in ipairs(buttons) do
+				button(row, spec.Title, "arrow-right", i, function() goTo(spec) end)
+			end
+			if discord then button(row, "Join Discord", "message-circle", #buttons + 1, joinDiscord) end
+		end
+		local foot = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = 4 }, body)
+		List(foot, 6, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
+		Lbl(foot, { Text = tostring(data.Author or self.TitleText), Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 10, Font = FONT.Med, LayoutOrder = 1 }, "Sub")
+		local when = data.Time and Ago(data.Time) or data.Date
+		if when then
+			MakeIcon(foot, "clock", 11, "Sub").LayoutOrder = 2
+			Lbl(foot, { Text = when, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 10, Font = FONT.Reg, LayoutOrder = 3 }, "Sub")
+		end
+	end
+
+	local function paint()
+		for _, c in ipairs(card:GetChildren()) do
+			if c:IsA("GuiObject") then c:Destroy() end
+		end
+		local list = MX.Changelog
+		news:SetVisible(#list > 0)
+		if #list == 0 then return end
+		local head = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 1 }, card)
+		local spark = MakeIcon(head, "sparkles", 15, "Accent")
+		spark.Position = UDim2.fromOffset(0, 1)
+		Lbl(head, { Text = "WHAT'S NEW", Position = UDim2.fromOffset(23, 0), Size = UDim2.new(0.5, -23, 1, 0), TextSize = 11, Font = FONT.Bold, Tr = true })
+		Lbl(head, { Text = self.TitleText .. " - Update v" .. list[1].Version, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.5, 0, 1, 0), TextXAlignment = RIGHT, TextSize = 11, Font = FONT.Bold, TextTruncate = Enum.TextTruncate.AtEnd }, "Accent")
+		for i, data in ipairs(list) do
+			if i > 1 then
+				local line = Box(card, { Size = UDim2.new(1, 0, 0, 1), LayoutOrder = i * 2 }, "Border")
+				line.BackgroundTransparency = 0.4
+			end
+			entry(data, i)
+		end
+	end
+	table.insert(MX.NewsListeners, paint)
+	paint()
 end
 
 function Window:_BuildHome(h)
 	h = type(h) == "table" and h or {}
 	if h.Category then self:AddCategory(h.Category) end
-	local tab = self:AddTab({ Title = h.Title or "Home", Icon = h.Icon or "home", Split = h.Split or 0.64 })
+	local tab = self:AddTab({ Title = h.Title or "Home", Icon = h.Icon or "home", Split = h.Split or 0.69 })
 	self.HomeTab = tab
+	local started = os.clock()
 
-	local main = tab:AddSection({ NoHeader = true, Side = "Left" })
-	main:AddGameCard({ Title = h.GameTitle, Image = h.GameImage or h.Image, Discord = h.Discord, ExecutorImage = h.ExecutorImage, ExecutorImages = h.ExecutorImages })
-	if h.Stats then self.HomeStats = main:AddStatGrid({ Columns = 3, Items = h.Stats, Interval = h.Interval }) end
-	if h.Highlights then self.HomeHighlights = main:AddStatGrid({ Columns = 2, Items = h.Highlights, Interval = h.Interval }) end
+	local main = tab:AddSection({ NoHeader = true, Plain = true, Side = "Left" })
+	main:AddGameCard({ Title = h.GameTitle, Image = h.GameImage or h.Image, Images = h.GameImages, Rotate = h.Rotate, Discord = h.Discord, ExecutorImage = h.ExecutorImage, ExecutorImages = h.ExecutorImages })
+	if h.Stats then self.HomeStats = main:AddStatGrid({ Columns = math.min(#h.Stats, 3), Items = h.Stats, Interval = h.Interval }) end
+	if h.Highlights then self.HomeHighlights = main:AddStatGrid({ Columns = math.min(#h.Highlights, 2), Items = h.Highlights, Interval = h.Interval, Joined = true }) end
 	main:AddActionBar({
 		{ Title = "Rejoin", Icon = "refresh-cw", Callback = function() MX:Rejoin() end },
-		{ Title = "Find server", Icon = "shuffle", Callback = function() MX:ServerHop() end },
-		{ Title = "Copy Job ID", Icon = "copy", Callback = function()
+		{ Title = "Find server", Icon = "users", Callback = function() MX:ServerHop() end },
+		{ Title = "Copy Job ID", Icon = "file-text", Callback = function()
 			if game.JobId ~= "" and Copy(game.JobId) then
 				MX:Success("Copied", "Job ID " .. game.JobId, 2)
 			else
@@ -7748,113 +6952,16 @@ function Window:_BuildHome(h)
 		{ Title = "Unload", Icon = "trash-2", Danger = true, Callback = function() self:ConfirmUnload() end },
 	})
 
-	local started = os.clock()
-	local session = {
-		{ Title = "Session Time", Icon = "clock", Value = function() return Clock(math.floor(os.clock() - started)) end },
-		{ Title = "FPS", Icon = "activity", Value = function() return string.format('<font color="%s">%d</font>', Hex(FpsColor(FpsNow)), FpsNow) end },
-		{ Title = "Ping", Icon = "wifi", Value = function()
-			local p = PingNow()
-			return string.format('<font color="%s">%d ms</font>', Hex(PingColor(p)), p)
-		end },
-	}
-	for _, item in ipairs(h.Session or {}) do session[#session + 1] = item end
-	local side = tab:AddSection({ Title = "This Session", Side = "Right", Collapsible = false })
-	local grid = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = side:_Order() }, side.Content)
-	List(grid, 6)
-	local tiles = {}
-	for i, spec in ipairs(session) do
-		local tile = Tile(grid, spec, i)
-		tile.value.Parent.Size = UDim2.new(1, 0, 0, 52)
-		tiles[i] = { label = tile.value, source = spec.Value }
-	end
-	Every(grid, 0.5, function()
-		for _, tile in ipairs(tiles) do
-			local v = Read(tile.source)
-			tile.label.Text = v == nil and "-" or tostring(v)
-		end
-	end)
+	self:_BuildSession(tab, h, started)
 
-	if h.Inventory then
-		local inventory = tab:AddSection({ Title = "Inventory", Side = "Right", Collapsible = false })
-		for _, spec in ipairs(h.Inventory) do inventory:AddMeter(spec) end
-	end
-	local timer = Lbl(self.TitleBar, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 2), Size = UDim2.new(0, 150, 0, 42), TextXAlignment = RIGHT, TextSize = 12, Font = FONT.Med }, "Sub")
+	local timer = Lbl(self.TitleBar, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Size = UDim2.new(0, 150, 1, 0), TextXAlignment = RIGHT, TextSize = 11, Font = FONT.Med }, "Sub")
 	self.SessionLabel = timer
 	Every(timer, 1, function() timer.Text = MX:T("Session") .. "  " .. Clock(math.floor(os.clock() - started)) end)
 
-	local news = tab:AddSection({ Title = "What's New", Icon = "sparkles", Side = "Full", Collapsible = false })
-	local holder = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, LayoutOrder = news:_Order() }, news.Content)
-	Pad(holder, 4, 6, 4, 6)
-	List(holder, 7)
-	local function lines(data)
-		if data.Text then return type(data.Text) == "table" and table.concat(data.Text, "\n") or tostring(data.Text) end
-		local out = {}
-		local marks = { Add = "+  ", Remove = "-  ", Fix = "~  " }
-		for i, e in ipairs(data.Entries or {}) do
-			if i > 4 then break end
-			out[#out + 1] = marks[e.Kind] .. e.Text
-		end
-		return table.concat(out, "\n")
-	end
-	local function pill(parent, text, order, primary, action)
-		local b = Box(parent, { Size = UDim2.new(0, 0, 0, 26), AutomaticSize = AX, LayoutOrder = order }, primary and "Accent" or "Element", 8)
-		Pad(b, 0, 14, 0, 14)
-		Lbl(b, { Text = text, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = AX, TextSize = 12, Font = FONT.Bold, Tr = true }, primary and "OnAccent" or "Text")
-		Tap(Hit(b, 3), action)
-	end
-	local function paint()
-		for _, c in ipairs(holder:GetChildren()) do
-			if c:IsA("GuiObject") then c:Destroy() end
-		end
-		local data = h.News or MX.Changelog[1]
-		news:SetVisible(data ~= nil)
-		if not data then return end
-		local head = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 1 }, holder)
-		local badge = Box(head, { Size = UDim2.fromOffset(36, 18) }, "Success", 6)
-		Lbl(badge, { Text = "NEW", Size = UDim2.fromScale(1, 1), TextXAlignment = CENTER, TextSize = 10, Font = FONT.Bold }, false).TextColor3 = C3(255, 255, 255)
-		Lbl(head, { Text = tostring(data.Title or "Update"), Position = UDim2.fromOffset(44, 0), Size = UDim2.new(1, -140, 1, 0), TextSize = 14, Font = FONT.Bold, TextTruncate = Enum.TextTruncate.AtEnd })
-		if data.Version then
-			Lbl(head, { Text = "Update v" .. data.Version, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 96, 1, 0), TextXAlignment = RIGHT, TextSize = 11, Font = FONT.Med }, "Accent")
-		end
-		local body = lines(data)
-		if body ~= "" then
-			Lbl(holder, { Text = body, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = AY, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextSize = 12, Font = FONT.Reg, LayoutOrder = 2 }, "Sub")
-		end
-		local row = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), LayoutOrder = 3, ClipsDescendants = true }, holder)
-		List(row, 6, Enum.FillDirection.Horizontal)
-		local order = 0
-		for _, spec in ipairs(data.Buttons or h.NewsButtons or {}) do
-			order += 1
-			pill(row, spec.Title, order, false, function()
-				for _, t in ipairs(self.Tabs) do
-					if t.Title == spec.Tab then t:Select() end
-				end
-				if spec.Callback then MX._Run(spec.Callback) end
-			end)
-		end
-		if #MX.Changelog > 0 then
-			pill(row, "View all", order + 1, false, function() self:OpenChangelog() end)
-		end
-		if h.Discord and h.Discord.Invite then
-			pill(row, "Join Discord", order + 2, true, function()
-				if Copy(h.Discord.Invite) then
-					MX:Success("Discord", "Invite copied: " .. h.Discord.Invite, 3)
-				else
-					MX:Warning("Discord", h.Discord.Invite, 4)
-				end
-			end)
-		end
-		local foot = {}
-		if data.Author then foot[#foot + 1] = tostring(data.Author) end
-		if data.Date then foot[#foot + 1] = tostring(data.Date) end
-		if #foot > 0 then
-			Lbl(holder, { Text = table.concat(foot, "  ·  "), Size = UDim2.new(1, 0, 0, 14), TextSize = 10, Font = FONT.Reg, LayoutOrder = 4 }, "Sub")
-		end
-	end
-	table.insert(MX.NewsListeners, paint)
-	paint()
+	self:_BuildNews(tab, h)
 	return tab
 end
+end)()
 
 ;(function()
 	MX.Features = {}
@@ -8333,14 +7440,14 @@ end)()
 
 ;(function()
 	function Window:SetTone(value)
-		value = math.clamp(tonumber(value) or 0, -100, 100)
+		value = math.clamp(tonumber(value) or 0, 0, 100)
 		if not self.ToneLayer then
 			self.ToneLayer = New("Frame", { Name = "Tone", BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 40, BackgroundTransparency = 1 }, self.Main)
 			New("UICorner", { CornerRadius = UDim.new(0, 10) }, self.ToneLayer)
 		end
-		self.ToneLayer.BackgroundColor3 = value > 0 and C3(255, 255, 255) or C3(0, 0, 0)
-		self.ToneLayer.Visible = value ~= 0
-		self.ToneLayer.BackgroundTransparency = 1 - math.abs(value) / 100 * (value > 0 and 0.16 or 0.4)
+		self.ToneLayer.BackgroundColor3 = C3(255, 255, 255)
+		self.ToneLayer.Visible = value > 0
+		self.ToneLayer.BackgroundTransparency = 1 - value / 100 * 0.16
 	end
 
 	function Window:SetDim(value)
@@ -8357,7 +7464,7 @@ end)()
 	end
 
 	function MX:SetTransparency(percent)
-		MX.GlassLevel = math.clamp(tonumber(percent) or 20, 0, 60) / 20
+		MX.GlassLevel = math.clamp(tonumber(percent) or 8, 0, 60) / 20
 		for i = #GlassReg, 1, -1 do
 			local e = GlassReg[i]
 			if not e.o.Parent then
@@ -8601,8 +7708,8 @@ end)()
 		end })
 		ui:AddKeybind({ Title = "Show / Hide UI", MenuKey = true, Flag = "menu_key", Default = MX.MenuKeyCode })
 		ui:AddToggle({ Title = "Transparent Background", Flag = "glass", Default = MX.Glass == true, FireDefault = false, Callback = function(v) MX:SetGlass(v) end })
-		ui:AddSlider({ Title = "Transparency", Flag = "ui_transparency", Min = 0, Max = 60, Default = 20, Suffix = "%", Callback = function(v) MX:SetTransparency(v) end })
-		ui:AddSlider({ Title = "Tone", Flag = "ui_tone", Min = -100, Max = 100, Default = 0, Suffix = "%", Callback = function(v) win:SetTone(v) end })
+		ui:AddSlider({ Title = "Transparency", Flag = "ui_transparency", Min = 0, Max = 60, Default = 8, Suffix = "%", Callback = function(v) MX:SetTransparency(v) end })
+		ui:AddSlider({ Title = "Tone", Flag = "ui_tone", Min = 0, Max = 100, Default = 0, Suffix = "%", Callback = function(v) win:SetTone(v) end })
 		ui:AddSlider({ Title = "Dim The Game", Flag = "ui_dim", Min = 0, Max = 80, Default = 0, Suffix = "%", Callback = function(v) win:SetDim(v) end })
 		ui:AddToggle({ Title = "Notifications", Flag = "notifications", Default = MX.NotifyEnabled ~= false, Callback = function(v) MX:SetNotificationsHidden(not v) end })
 		local lang
@@ -8623,7 +7730,7 @@ end)()
 				local option = MX.Options[flag]
 				if option and option._def ~= nil then option:Deserialize(option._def) end
 			end
-			win.Main.Position = UDim2.new(0.5, 0, 0.5, TopInset() / 2)
+			win.Main.Position = UDim2.fromScale(0.5, 0.5)
 			win.BaseW, win.BaseH = win.DefaultW, win.DefaultH
 			win:_Fit()
 		end })
@@ -8858,7 +7965,7 @@ end)()
 			Q.ShowKeys = v
 			Q:_Changed()
 		end })
-		main:AddDropdown({ Title = "Visible Bars", Flag = "quick_visible", Multi = true, Popup = true, Values = { { Value = "1", Name = "Quick Bar 1" }, { Value = "2", Name = "Quick Bar 2" }, { Value = "3", Name = "Quick Bar 3" }, { Value = "4", Name = "Quick Bar 4" }, { Value = "5", Name = "Quick Bar 5" } }, Default = { "1", "2", "3", "4", "5" }, Callback = function(v)
+		main:AddDropdown({ Title = "Visible Bars", Flag = "quick_visible", Multi = true, Values = { { Value = "1", Name = "Quick Bar 1" }, { Value = "2", Name = "Quick Bar 2" }, { Value = "3", Name = "Quick Bar 3" }, { Value = "4", Name = "Quick Bar 4" }, { Value = "5", Name = "Quick Bar 5" } }, Default = { "1", "2", "3", "4", "5" }, Callback = function(v)
 			local visible = {}
 			for _, n in ipairs(v) do visible[#visible + 1] = tonumber(n) end
 			Q.Visible = visible
