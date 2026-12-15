@@ -1461,7 +1461,7 @@ local ImgCache, ImgPending = {}, {}
 local function CachePath(url)
 	local hash = 5381
 	for i = 1, #url do hash = (hash * 33 + url:byte(i)) % 2147483647 end
-	return MX.ConfigFolder .. "/cache/" .. hash .. "_" .. #url .. ".png"
+	return MX.ConfigFolder .. "/cache2/" .. hash .. "_" .. #url .. ".png"
 end
 
 local function FetchImage(url)
@@ -1471,7 +1471,7 @@ local function FetchImage(url)
 		local ok, data = pcall(function() return game:HttpGet(url) end)
 		if not ok or type(data) ~= "string" then return nil end
 		if data:sub(2, 4) ~= "PNG" and data:sub(1, 2) ~= "\255\216" then return nil end
-		EnsureFolder(MX.ConfigFolder .. "/cache")
+		EnsureFolder(MX.ConfigFolder .. "/cache2")
 		if not pcall(writefile, path, data) then return nil end
 	end
 	local ok, asset = pcall(getcustomasset, path)
