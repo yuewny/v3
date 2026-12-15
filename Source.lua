@@ -383,8 +383,8 @@ local function Hover(btn, target, normal, over)
 	local function press(on)
 		if not target.Parent then return end
 		if not ps then ps = target:FindFirstChild("_ps") or New("UIScale", { Name = "_ps" }, target) end
-		local small = target.AbsoluteSize.X > 0 and target.AbsoluteSize.X < 240
-		Tween(ps, { Scale = on and (small and 0.93 or 0.985) or 1 }, on and 0.07 or 0.14)
+		if on and (not normal or target.AbsoluteSize.X >= 240) then return end
+		Tween(ps, { Scale = on and 0.93 or 1 }, on and 0.07 or 0.14)
 		if on then
 			task.delay(0.9, function()
 				if ps and ps.Parent and ps.Scale ~= 1 then Tween(ps, { Scale = 1 }, 0.14) end
@@ -3467,9 +3467,9 @@ function Container:AddToggle(o, def, cb)
 	local obj = { Type = "Toggle", Value = false }
 	local track, knob, check, checkProp
 	if switch then
-		track = Box(ctl, { Size = UDim2.fromOffset(42, 22), LayoutOrder = 4 }, nil, 11)
+		track = Box(ctl, { Size = UDim2.fromOffset(38, 20), LayoutOrder = 4 }, nil, 10)
 		track.BackgroundTransparency = 0
-		knob = New("Frame", { Size = UDim2.fromOffset(16, 16), Position = UDim2.new(0, 3, 0.5, -8), BackgroundColor3 = C3(255, 255, 255), BorderSizePixel = 0 }, track)
+		knob = New("Frame", { Size = UDim2.fromOffset(14, 14), Position = UDim2.new(0, 3, 0.5, -7), BackgroundColor3 = C3(255, 255, 255), BorderSizePixel = 0 }, track)
 		New("UICorner", { CornerRadius = UDim.new(1, 0) }, knob)
 		New("UIStroke", { Thickness = 1, Color = C3(0, 0, 0), Transparency = 0.6 }, knob)
 	else
@@ -3498,12 +3498,12 @@ function Container:AddToggle(o, def, cb)
 			Tween(track, { BackgroundColor3 = col }, 0.15)
 		end
 		if switch then
-			local p = on and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
+			local p = on and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7)
 			if instant then
 				stop(knob, "Position")
 				knob.Position = p
 			else
-				Tween(knob, { Position = p }, 0.15)
+				Tween(knob, { Position = p }, 0.2, Enum.EasingStyle.Back)
 			end
 		else
 			if instant then
@@ -3532,7 +3532,7 @@ function Container:AddToggle(o, def, cb)
 	local hit = Hit(track, 4)
 	hit.AnchorPoint = Vector2.new(0.5, 0.5)
 	hit.Position = UDim2.fromScale(0.5, 0.5)
-	hit.Size = UDim2.new(0, (switch and 42 or 20) + 10, 0, RH)
+	hit.Size = UDim2.new(0, (switch and 38 or 20) + 10, 0, RH)
 	local function flip()
 		if not obj.Locked then obj:Set(not obj.Value) end
 	end
@@ -7418,7 +7418,7 @@ function Container:AddGameCard(o)
 	local function arrange()
 		local width = card.AbsoluteSize.X / MX.Scale
 		if width >= 290 then
-			local artWidth = math.floor(width * 0.573)
+			local artWidth = math.floor(width * 0.5)
 			local artHeight = math.floor(artWidth / 1.9)
 			local height = math.max(artHeight + 14, infoHeight + 14)
 			art.Position, art.Size = UDim2.fromOffset(8, 7), UDim2.fromOffset(artWidth, height - 14)
