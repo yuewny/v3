@@ -14,6 +14,13 @@ local Touch = UserInputService.TouchEnabled
 local Mobile = Touch and not UserInputService.KeyboardEnabled
 local C3 = Color3.fromRGB
 
+local FAMILY = "rbxasset://fonts/families/Montserrat.json"
+local FONT = {
+	Reg = Font.new(FAMILY, Enum.FontWeight.Medium),
+	Med = Font.new(FAMILY, Enum.FontWeight.SemiBold),
+	Bold = Font.new(FAMILY, Enum.FontWeight.Bold),
+}
+
 local Notify = {
 	Version = "4.1.0",
 	Config = {
@@ -256,7 +263,7 @@ function Notify:Send(o)
 		local label = new("TextLabel", {
 			BackgroundTransparency = 1,
 			Size = UDim2.new(1, 0, 0, size + 3),
-			Font = font,
+			FontFace = font,
 			TextSize = size,
 			TextXAlignment = alignment or Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
@@ -267,28 +274,28 @@ function Notify:Send(o)
 		return label
 	end
 
-	local title = line(textCol, 1, Enum.Font.BuilderSansBold, 14, o.Title or kind)
+	local title = line(textCol, 1, FONT.Bold, 14, o.Title or kind)
 	if accent then title.TextColor3 = accent else bind(title, "TextColor3", "Text") end
-	local subtitle = line(textCol, 2, Enum.Font.BuilderSans, 13, o.Subtitle or o.Rarity)
+	local subtitle = line(textCol, 2, FONT.Reg, 13, o.Subtitle or o.Rarity)
 	bind(subtitle, "TextColor3", "Sub")
-	local content = line(textCol, 3, Enum.Font.BuilderSans, 13, o.Content)
+	local content = line(textCol, 3, FONT.Reg, 13, o.Content)
 	content.Size = UDim2.new(1, 0, 0, 0)
 	content.AutomaticSize = Enum.AutomaticSize.Y
 	content.TextWrapped = true
 	content.TextYAlignment = Enum.TextYAlignment.Top
 	bind(content, "TextColor3", "Sub")
-	local value = line(textCol, 4, Enum.Font.BuilderSansBold, 13, o.Value)
+	local value = line(textCol, 4, FONT.Bold, 13, o.Value)
 	bind(value, "TextColor3", "Text")
 	if not rich and not (subtitle.Visible or content.Visible or value.Visible) then title.Size = UDim2.new(1, 0, 0, 22) end
 
 	local status, extra
 	if rich then
-		status = line(top, 0, Enum.Font.BuilderSans, 12, o.Status, Enum.TextXAlignment.Right)
+		status = line(top, 0, FONT.Reg, 12, o.Status, Enum.TextXAlignment.Right)
 		status.AnchorPoint = Vector2.new(1, 0)
 		status.Position = UDim2.new(1, 0, 0, 19)
 		status.Size = UDim2.fromOffset(84, 16)
 		bind(status, "TextColor3", "Sub")
-		extra = line(top, 0, Enum.Font.BuilderSansBold, 12, o.Extra, Enum.TextXAlignment.Right)
+		extra = line(top, 0, FONT.Bold, 12, o.Extra, Enum.TextXAlignment.Right)
 		extra.AnchorPoint = Vector2.new(1, 0)
 		extra.Position = UDim2.new(1, 0, 0, 37)
 		extra.Size = UDim2.fromOffset(84, 16)
@@ -315,7 +322,7 @@ function Notify:Send(o)
 				AutoButtonColor = false,
 				Size = UDim2.new(1 / n, 0, 1, 0),
 				Position = UDim2.new((i - 1) / n, 0, 0, 0),
-				Font = b.Primary and Enum.Font.BuilderSansBold or Enum.Font.BuilderSansMedium,
+				FontFace = b.Primary and FONT.Bold or FONT.Med,
 				TextSize = 13,
 				Text = tostring(b.Text or b.Title or "OK"),
 				ZIndex = 3,

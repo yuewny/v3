@@ -144,8 +144,8 @@ local StealPanel = MX:CreatePanel({
 	Position = UDim2.new(1, -70, 0.5, 0),
 	Button = { Position = UDim2.new(1, -56, 0.3, 0), Size = 46 },
 	Toggles = {
-		{ Title = "Auto Steal", Flag = "panel_auto", Callback = function(v) demo("Auto Steal", tostring(v)) end },
-		{ Title = "Anti Guard", Flag = "panel_guard", Callback = function(v) demo("Anti Guard", tostring(v)) end },
+		{ Title = "Auto Steal", Flag = "panel_auto", Callback = function(v) demo("Auto Steal", v and "On" or "Off") end },
+		{ Title = "Anti Guard", Flag = "panel_guard", Callback = function(v) demo("Anti Guard", v and "On" or "Off") end },
 	},
 	Sort = { "Rarity", "Income", "Weight", "Value", "Index" },
 	OnAction = function(item)
