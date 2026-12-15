@@ -14,11 +14,10 @@ local Touch = UserInputService.TouchEnabled
 local Mobile = Touch and not UserInputService.KeyboardEnabled
 local C3 = Color3.fromRGB
 
-local FAMILY = "rbxasset://fonts/families/Montserrat.json"
 local FONT = {
-	Reg = Font.new(FAMILY, Enum.FontWeight.Medium),
-	Med = Font.new(FAMILY, Enum.FontWeight.SemiBold),
-	Bold = Font.new(FAMILY, Enum.FontWeight.Bold),
+	Reg = Font.fromEnum(Enum.Font.BuilderSans),
+	Med = Font.fromEnum(Enum.Font.BuilderSansMedium),
+	Bold = Font.fromEnum(Enum.Font.BuilderSansBold),
 }
 
 local Notify = {
