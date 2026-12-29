@@ -196,7 +196,6 @@ do
 	local order = { "Mono", "Frosted", "Obsidian", "Frost", "Violet", "Ocean", "Sunset", "Rose", "Crimson", "Onyx", "Dark", "Darker", "Light", "Aqua", "Lagoon", "Amethyst", "Toxic", "Noir" }
 	table.insert(order, "Emerald")
 	MX.ThemeOrder = order
-	for k, v in pairs(MX.Themes) do Theme[k] = nil end
 	for k, v in pairs(MX.Themes["Mono"]) do Theme[k] = v end
 end
 
@@ -8592,8 +8591,11 @@ end)()
 						local mark = New("Frame", { BackgroundColor3 = theme.Accent, BorderSizePixel = 0, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -6, 1, -6), Size = UDim2.fromOffset(15, 15) }, card)
 						New("UICorner", { CornerRadius = UDim.new(1, 0) }, mark)
 						local check = MakeIcon(mark, "check", 10, false)
-						check.AnchorPoint = Vector2.new(0.5, 0.5)
-						check.Position = UDim2.fromScale(0.5, 0.5)
+						if check then
+							check.AnchorPoint = Vector2.new(0.5, 0.5)
+							check.Position = UDim2.fromScale(0.5, 0.5)
+							if check:IsA("ImageLabel") then check.ImageColor3 = theme.OnAccent else check.TextColor3 = theme.OnAccent end
+						end
 					end
 					local hit = Hit(card, 3)
 					Tap(hit, function() option:Set(name) end)
