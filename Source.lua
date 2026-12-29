@@ -1372,7 +1372,7 @@ local ICON_ALIAS = {
 	["file-bar-chart"] = "file-chart-column-increasing", ["file-bar-chart-2"] = "file-chart-column", ["file-check-2"] = "file-check-corner", ["file-cog-2"] = "file-cog", ["file-edit"] = "file-pen", ["file-json"] = "file-braces",
 	["file-json-2"] = "file-braces-corner", ["file-key-2"] = "file-key", ["file-line-chart"] = "file-chart-line", ["file-lock-2"] = "file-lock", ["file-minus-2"] = "file-minus-corner", ["file-pie-chart"] = "file-chart-pie",
 	["file-plus-2"] = "file-plus-corner", ["file-question"] = "file-question-mark", ["file-search-2"] = "file-search-corner", ["file-signature"] = "file-pen-line", ["file-type-2"] = "file-type-corner", ["file-video"] = "file-play",
-	["file-video-2"] = "file-video-camera", ["file-volume-2"] = "file-signal", ["file-warning"] = "file-exclamation-point", ["file-x-2"] = "file-x-corner", ["filter"] = "funnel", ["fingerprint"] = "fingerprint-pattern",
+	["file-video-2"] = "file-video-camera", ["file-volume-2"] = "file-signal", ["file-warning"] = "file-exclamation-point", ["file-x-2"] = "file-x-corner", ["funnel"] = "filter", ["fingerprint"] = "fingerprint-pattern",
 	["flip-horizontal"] = "square-axis-dashed-vertical", ["flip-horizontal-2"] = "carets-to-axis-dashed-horizontal", ["flip-vertical"] = "square-axis-dashed-horizontal", ["flip-vertical-2"] = "carets-to-axis-dashed-vertical", ["folder-cog-2"] = "folder-cog", ["folder-edit"] = "folder-pen",
 	["form-input"] = "rectangle-ellipsis", ["framer"] = "frame", ["friends"] = "users", ["frown"] = "face-slightly-frowning", ["function-square"] = "square-function", ["gift-card"] = "gift",
 	["git-commit"] = "git-commit-horizontal", ["glass"] = "glass-water", ["glass-2"] = "glass-water", ["globe-2"] = "earth", ["grab"] = "hand-grab", ["grid"] = "grid-3x3",
@@ -1992,7 +1992,7 @@ MX.NotifyUrl = "https://raw.githubusercontent.com/yuewny/v3/main/Notify.lua"
 MX.ExecutorIconUrl = "https://raw.githubusercontent.com/yuewny/v3/main/executor/"
 MX.ExecutorIcons = {
 	synapsez = true, delta = true, arceusx = true, real = true, potassium = true, madium = true, volcano = true, velocity = true, wave = true, xeno = true,
-	codex = true, swift = true, solara = true, ronin = true, ronix = true, lumen = true, volt = true, vegax = true, krnl = true, cryptic = true, fluxus = true,
+	codex = true, swift = true, solara = true, ronix = true, lumen = true, volt = true, vegax = true, krnl = true, cryptic = true, fluxus = true,
 }
 MX._notifyQueue = {}
 
@@ -2085,9 +2085,12 @@ end
 function MX:Notify(o)
 	if MX.Dead or MX.NotifyEnabled == false then return MX._NotifyStub() end
 	o = type(o) == "table" and o or { Title = tostring(o) }
-	if o.Rarity and not o.Color then
+	if (o.Rarity and not o.Color) or (type(o.Icon) == "string" and not o.Icon:match("^%d+$") and not o.Icon:find("^rbx") and not o.Icon:find("^https?://")) then
 		o = table.clone(o)
-		o.Color = MX:RarityColor(o.Rarity)
+		if o.Rarity and not o.Color then o.Color = MX:RarityColor(o.Rarity) end
+		if type(o.Icon) == "string" and not o.Icon:match("^%d+$") and not o.Icon:find("^rbx") and not o.Icon:find("^https?://") then
+			o.Icon = MX:GetIcon(o.Icon) or o.Icon
+		end
 	end
 	local p = MX._notify
 	if p then
@@ -4285,19 +4288,19 @@ local function BuildDropdown(self, o, multi)
 				break
 			end
 		end
-		local show = OpenDrawer
-		if not pictured then
-			show = ListPopup
+		local useDrawer = o.Drawer == true or (o.Drawer ~= false and pictured)
+		local show = useDrawer and OpenDrawer or ListPopup
+		if not useDrawer then
 			Tween(arrow, { Rotation = 180 }, 0.12)
 		end
 		local search = o.Search
-		if search == nil and not pictured then search = #obj.Values > 12 end
+		if search == nil and not useDrawer then search = #obj.Values > 12 end
 		show(field, {
 			Search = search, Width = field.Size.X.Offset + 10, AlignRight = true,
 			OnClose = function()
 				if arrow.Parent then Tween(arrow, { Rotation = 0 }, 0.12) end
 			end,
-			Title = pictured and tostring(o.Title or o.Name or "Select") or nil, Values = obj.Values, Multi = multi, Arrow = arrow, Defaults = defaults,
+			Title = useDrawer and tostring(o.Title or o.Name or "Select") or nil, Values = obj.Values, Multi = multi, Arrow = arrow, Defaults = defaults,
 			IsSel = function(key)
 				if multi then return table.find(obj.Value, key) ~= nil end
 				return obj.Value == key
@@ -6213,6 +6216,8 @@ function MX:Destroy()
 	if MX.AutoSave and MX.LoadedConfig then pcall(function() MX:SaveConfig(MX.LoadedConfig) end) end
 	for _, fn in ipairs(MX.Cleanups or {}) do pcall(fn) end
 	MX.Dead = true
+	pcall(MX.ClosePopup, MX)
+	for _, w in ipairs(MX.Windows or {}) do pcall(w._FXStop, w) end
 	for _, c in ipairs(Conns) do pcall(function() c:Disconnect() end) end
 	if MX._notify and type(MX._notify.Destroy) == "function" then pcall(MX._notify.Destroy, MX._notify) end
 	if Gui then Gui:Destroy() end
@@ -8254,12 +8259,14 @@ end)()
 			hook.Status = "Your executor has no request function"
 			return false
 		end
-		if not hook.Url:match("^https://") then
+		local url = tostring(hook.Url or "")
+		if not url:match("^https://") then
 			hook.Status = "Set a webhook URL first"
 			return false
 		end
 		local mention = hook.Everyone and "@everyone " or ""
-		if hook.User:match("^%d+$") then mention ..= "<@" .. hook.User .. ">" end
+		local userId = tostring(hook.User or "")
+		if userId:match("^%d+$") then mention ..= "<@" .. userId .. ">" end
 		local accent = Theme.Accent
 		local payload = {
 			content = mention ~= "" and mention or nil,

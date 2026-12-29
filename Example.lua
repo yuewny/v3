@@ -13,11 +13,13 @@ end
 
 local function toolOptions()
 	local options, seen = {}, {}
-	for _, container in ipairs({ LocalPlayer:FindFirstChildOfClass("Backpack"), LocalPlayer.Character }) do
-		for _, item in ipairs(container:GetChildren()) do
-			if item:IsA("Tool") and not seen[item.Name] then
-				seen[item.Name] = true
-				options[#options + 1] = { Name = item.Name, Image = item, Subtitle = item.ToolTip, Group = "Available" }
+	for _, container in ipairs({ LocalPlayer:FindFirstChildOfClass("Backpack") or false, LocalPlayer.Character or false }) do
+		if container then
+			for _, item in ipairs(container:GetChildren()) do
+				if item:IsA("Tool") and not seen[item.Name] then
+					seen[item.Name] = true
+					options[#options + 1] = { Name = item.Name, Image = item, Subtitle = item.ToolTip, Group = "Available" }
+				end
 			end
 		end
 	end

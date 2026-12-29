@@ -246,7 +246,7 @@ function Notify:Send(o)
 		Notify.Renderer(glyph, o.Image)
 	else
 		badge.BackgroundColor3 = color()
-		glyph.Image = iconFor(o.Icon, kind)
+		Notify.Renderer(glyph, iconFor(o.Icon, kind))
 		bind(glyph, "ImageColor3", "OnAccent")
 	end
 
@@ -427,7 +427,7 @@ function Notify:Send(o)
 		if closed or type(n) ~= "table" then return end
 		if n.Type and Notify.Types[n.Type] then
 			kind = n.Type
-			if not rich then glyph.Image = iconFor(n.Icon, kind) end
+			if not rich then Notify.Renderer(glyph, iconFor(n.Icon, kind)) end
 			Painters[wrap].paint()
 		end
 		if n.Image and rich then Notify.Renderer(glyph, n.Image) end
